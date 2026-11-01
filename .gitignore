@@ -1,0 +1,25 @@
+# File build
+*.exe
+*.obj
+*.o
+*.out
+*.pdb
+*.ilk
+project_01_source/dh
+harness
+
+# Bai nop duoc tao rieng
+*.zip
+
+# File phu cua LaTeX
+*.aux
+*.log
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# Python va IDE
+__pycache__/
+.vscode/
+.vs/
