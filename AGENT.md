@@ -15,11 +15,13 @@ Repo này là bài Lab 01 của một nhóm 3 sinh viên, môn Nhập môn mã h
 
 ## Phân công
 
-| Thành viên | Nhánh | Code | Báo cáo |
-|---|---|---|---|
-| Võ Phùng Nhật Long (24120088) | `bigint` | `bigint.h`, `bigint.cpp` | `sections/01_so_lon.tex` |
-| Trần Nam Việt (24120155) | `prime-rng` | `random.h`, `random.cpp`, `prime.h`, `prime.cpp` | `sections/02_kiem_tra_nguyen_to.tex`, `sections/03_so_ngau_nhien.tex` |
-| Phan Chí Cao (24120026, lead) | `dh-main` | `dh.h`, `dh.cpp`, `main.cpp`, `Makefile`, `tests/` | `sections/04_diffie_hellman.tex`, `05_mo_ta_chuong_trinh.tex`, `06_tu_danh_gia.tex`, `phan_cong.tex`, `main.tex` |
+| Thành viên | GitHub | Issue | Nhánh | Code | Báo cáo |
+|---|---|---|---|---|---|
+| Võ Phùng Nhật Long (24120088) | `nhlcngdz` | #4 | `bigint-v2` | `bigint.h`, `bigint.cpp` | `sections/01_so_lon.tex` |
+| Trần Nam Việt (24120155) | `VitVungVe` | #5 | `prime-rng` | `random.h`, `random.cpp`, `prime.h`, `prime.cpp` | `sections/02_kiem_tra_nguyen_to.tex`, `sections/03_so_ngau_nhien.tex` |
+| Phan Chí Cao (24120026, lead) | `cpgod36` | #6 | `dh-main` | `dh.h`, `dh.cpp`, `main.cpp`, `Makefile`, `tests/` | `sections/04_diffie_hellman.tex`, `05_mo_ta_chuong_trinh.tex`, `06_tu_danh_gia.tex`, `phan_cong.tex`, `main.tex` |
+
+Checklist việc cần làm của từng người nằm trong issue tương ứng; issue tổng là #7. Trước khi bắt đầu, đọc issue của thành viên đang hỗ trợ (`gh issue view <số>`) để biết việc nào đã xong.
 
 Code nằm trong `project_01_source/`, báo cáo nằm trong `report_src/` (các tệp `sections/` ở trên tính từ thư mục này).
 
@@ -46,7 +48,7 @@ Code nằm trong `project_01_source/`, báo cáo nằm trong `report_src/` (các
 
 Code không biên dịch được hoặc chạy lỗi thì phần đó **không có điểm**.
 
-- Viết bằng C++14 trở xuống, chỉ dùng thư viện chuẩn **cộng với thư viện PRNG giảng viên cấp** (`docs/prng_sample/lib/fips202/`). Không dùng GMP, NTL, OpenSSL, Boost. Makefile mẫu có link `-lntl -lgmp`, nhưng chương trình mẫu không dùng chúng; đừng dựa vào đó.
+- Viết bằng C++14 trở xuống, chỉ dùng thư viện chuẩn **cộng với thư viện PRNG giảng viên cấp**. Code dùng bản chép trong `project_01_source/lib/fips202/`; bản gốc kèm file mẫu nằm ở `docs/prng_sample/`. Không dùng GMP, NTL, OpenSSL, Boost. Makefile mẫu có link `-lntl -lgmp`, nhưng chương trình mẫu không dùng chúng; đừng dựa vào đó.
 - Tự cài đặt số lớn và việc sinh số nguyên tố.
 - `p` tối thiểu 512 bit, số bit đổi được.
 - `p` và `(p-1)/2` đều phải nguyên tố.
@@ -86,7 +88,7 @@ Nhiều khả năng người chấm dùng **Linux với g++**: thư viện mẫu
 
 Tên hàm theo `docs/prng_sample/src/dh_sample.h`. Mẫu dùng `uint512_t` cố định; nhóm dùng `BigInt` độ dài động, vì đề cho phép tự viết chương trình khác và kiểu động đáp ứng yêu cầu đổi số bit dễ hơn.
 
-PR #1 cũ của Long viết theo cấu trúc trước đây (một tệp `.cpp`, `limbs` công khai). Có thể chuyển phần cài đặt đó vào `bigint.cpp` mới, sửa theo review trên PR #1.
+PR #1 và nhánh `bigint` cũ của Long viết theo cấu trúc trước đây (một tệp `.cpp`, `limbs` công khai), nên sẽ xung đột với `bigint.cpp` mới. Long làm trên nhánh mới `bigint-v2` tạo từ `main`: chuyển phần cài đặt cũ vào `bigint.cpp` theo `bigint.h`, sửa theo review trên PR #1, rồi đóng PR #1.
 
 ## Tài liệu của giảng viên và lỗi đã biết
 
@@ -131,13 +133,12 @@ PR #1 cũ của Long viết theo cấu trúc trước đây (một tệp `.cpp`,
 
 ## Trạng thái kiểm thử
 
-`tests/` được viết cho một bản code cũ đã bị xóa, nên **hiện chưa chạy được** và cần Cao cập nhật:
+`tests/` khớp với giao diện trong các tệp `.h` và **chạy được**: `cd tests && make` trên Linux/WSL.
 
-- Chuyển sang giao diện có `prng_ctx*` ở trên.
-- Bỏ nhánh ChaCha20 (nhóm không còn dùng), thay bằng đối chiếu PRNG với `hashlib.shake_128`.
-- Chạy trên Linux/WSL.
-
-Phần đối chiếu số học đã chạy được trên bản cũ. Phần kiểm tra đầu cuối bằng `sympy` chưa từng chạy hết, nên nếu nó báo lỗi thì đừng vội kết luận lỗi ở chương trình mới.
+- **Bộ kiểm thử đã được kiểm chứng hai chiều.** Với một bản cài đặt tham chiếu đúng viết bằng Python, nó đạt tất cả, chạy khoảng 15 giây. Với khung hàm rỗng, nó báo sai từng hàm. Vì vậy, nếu một ca báo sai sau khi đã cài đặt thì nhiều khả năng lỗi nằm ở code, không phải ở bộ kiểm thử.
+- **Ba ca chỉ yêu cầu ném lỗi** (`sub 1 2`, `div 5 0`, `fromdec 12a`) vẫn đạt với hàm rỗng, vì hàm rỗng cũng ném lỗi. Chỉ khi có code thật thì ba ca này mới kiểm tra đúng ý nghĩa.
+- **Phần "Dau cuoi" chạy `./dh` thật**, nên chỉ đạt khi mọi phần đã cài đặt xong. Các phần "Ngau nhien", "Nguyen to" và "Diffie-Hellman" đều cần `BigInt` chạy được trước.
+- **Chuẩn đối chiếu:** số học so với số nguyên Python; `is_probable_prime` và `generate_safe_prime` so với `sympy.isprime`; `random_init_fixed` so với `hashlib.shake_128`. Riêng `random_bits` và `random_range` chỉ được kiểm tra miền giá trị và độ đều, không so từng giá trị, nên cách lấy byte từ PRNG là tùy người cài đặt.
 
 ## Commit
 
