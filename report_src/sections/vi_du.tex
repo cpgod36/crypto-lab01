@@ -1,0 +1,125 @@
+% Tệp này chỉ là ví dụ cho từng thành phần trình bày của mẫu, KHÔNG được \input vào main.tex.
+% Sao chép thành phần cần dùng sang tệp phần của mình. Xóa tệp này trước khi nộp.
+
+\section{Tên mục lớn}
+\label{sec:vidu}
+
+Đoạn văn thường viết liền, cách một dòng trống để sang đoạn mới. Có thể \textbf{in đậm}, \emph{in nghiêng}, viết tên mã nguồn bằng \texttt{ten\_ham()}, trích dẫn tài liệu \cite{mau}, và tham chiếu chéo như Mục~\ref{sec:vidu}, Bảng~\ref{tab:vidu}, Hình~\ref{fig:vidu}.
+
+Trong \verb|\texttt|, viết \verb|<{}<| và \verb|>{}>| thay cho \verb|<<| và \verb|>>|, nếu không phông chữ sẽ ghép thành « và ». Ví dụ: \texttt{1 <{}< 3}.
+
+\subsection{Danh sách và nhãn đầu dòng}
+
+\begin{itemize}
+\item \textbf{Nhãn in đậm.} Nhãn kết thúc bằng dấu chấm, nội dung viết ngay sau.
+\item \textbf{Nhãn khác.} Tên dài trong \texttt{ten\_\allowbreak{}ham\_\allowbreak{}rat\_\allowbreak{}dai} nên chèn \verb|\allowbreak{}| để được phép xuống dòng.
+\end{itemize}
+
+\begin{enumerate}
+\item Bước thứ nhất.
+\item Bước thứ hai.
+\end{enumerate}
+
+\subsection{Công thức}
+
+Công thức trong dòng như $f(n) = g(n) + h(n)$, hoặc công thức riêng dòng:
+
+\[h(s) = \begin{cases} 0 & \text{nếu } s \text{ là trạng thái đích} \\ \max\big(a(s),\; b(s)\big) & \text{trường hợp còn lại} \end{cases}\]
+
+\subsection{Bảng}
+
+Bảng dùng \texttt{longtable} để tự ngắt qua trang, tiêu đề cột được lặp lại ở trang sau. Chú thích đặt ở dòng đầu, bên trên bảng.
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.25\linewidth}|>{\raggedright\arraybackslash}p{0.65\linewidth}|}
+\caption{Chú thích của bảng.}\label{tab:vidu} \\
+\hline
+\textbf{Cột 1} & \textbf{Cột 2} \\ \hline
+\endhead
+\hline
+\endlastfoot
+Giá trị & Nội dung dài sẽ tự xuống dòng trong cột. \\ \hline
+Giá trị & Dòng cuối của bảng không có \verb|\hline|, đường kẻ cuối đã nằm ở \verb|\endlastfoot|. \\
+\end{longtable}
+}
+
+Bảng số liệu nhiều cột dùng cỡ chữ nhỏ, căn phải cột số, và \verb|\makecell| để tiêu đề cột xuống dòng. Số thập phân viết dấu phẩy, phần nghìn viết dấu chấm. Bảng không có chú thích thì đặt \verb|\addtocounter{table}{-1}| ngay sau bảng để số bảng không bị nhảy.
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|l|r|r|r|}
+\hline
+\textbf{Tên} & \textbf{\makecell{Số\\ bước}} & \textbf{\makecell{Thời gian\\ (ms)}} & \textbf{\makecell{Bộ nhớ\\ đỉnh (KB)}} \\ \hline
+\endhead
+\hline
+\endlastfoot
+Mẫu 1 & 12 & 6,87 & 197,7 \\ \hline
+Mẫu 2 & 29 & 1.906,44 & 1.949,9 \\
+\end{longtable}
+}
+\addtocounter{table}{-1}
+
+\subsection{Hình}
+
+Chú thích hình đặt bên dưới hình. Giới hạn cả chiều rộng và chiều cao để hình không chiếm trọn trang. Tùy chọn \texttt{[H]} giữ hình đúng vị trí trong đoạn văn; \texttt{[!htbp]} cho phép hình tự dịch để trang kín hơn.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth,height=0.3\textheight,keepaspectratio]{images/hinh_mau.png}
+\caption{Chú thích của hình.}
+\label{fig:vidu}
+\end{figure}
+
+Hai hình cạnh nhau dùng chung một chú thích:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\linewidth]{images/hinh_mau.png}
+\hfill
+\includegraphics[width=0.45\linewidth]{images/hinh_mau.png}
+\caption{Hình trái và hình phải.}
+\end{figure}
+
+\subsection{Sơ đồ}
+
+Sơ đồ đánh số riêng với hình, chú thích đặt bên trên. Có thể dùng PDF xuất từ Mermaid (nguồn trong \texttt{diagrams/}), hoặc vẽ trực tiếp bằng TikZ như Sơ đồ~\ref{sd:tikz}.
+
+\begin{sodo}[H]
+\centering
+\caption{Sơ đồ xuất từ Mermaid.}
+\includegraphics[width=0.6\linewidth,height=0.28\textheight,keepaspectratio]{images/sodo1.pdf}
+\end{sodo}
+
+\begin{sodo}[H]
+\centering
+\caption{Sơ đồ vẽ bằng TikZ.}
+\label{sd:tikz}
+\begin{tikzpicture}[
+    node distance=4mm and 10mm,
+    box/.style={draw=blue!50!black, fill=blue!3, rounded corners=2pt, align=center, font=\small\linespread{1}\selectfont, text width=3.2cm, inner sep=4pt},
+    arr/.style={-{Stealth}, thick, blue!50!black}]
+  \node[box] (a) {Đầu vào};
+  \node[box, right=of a] (b) {Xử lý};
+  \node[box, right=of b] (c) {Kết quả};
+  \draw[arr] (a) -- (b);
+  \draw[arr] (b) -- (c);
+\end{tikzpicture}
+\end{sodo}
+
+\subsection{Mã giả và lệnh}
+
+\begin{Verbatim}[breaklines=true, fontsize=\footnotesize, frame=single]
+THUẬT TOÁN Ví dụ(đầu vào)
+    frontier ← hàng đợi chứa trạng thái đầu
+    KHI frontier chưa rỗng:
+        s ← lấy phần tử đầu của frontier
+        NẾU s là đích: TRẢ VỀ đường đi đến s
+    TRẢ VỀ không có lời giải
+\end{Verbatim}
+
+\subsection{Khung ghi chú}
+
+Đặt một câu dẫn trước khung để tiêu đề mục không nằm riêng ở cuối trang.
+
+\begin{mdframed}[linecolor=blue!50!black, backgroundcolor=blue!3]
+\textbf{Ý chính.} Khung này dùng để nhấn mạnh một nhận xét quan trọng.
+\end{mdframed}

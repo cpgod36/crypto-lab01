@@ -1,0 +1,5 @@
+# Luon dung LF: Makefile va script hong neu bi doi sang CRLF khi checkout tren Windows roi build trong WSL.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.zip binary

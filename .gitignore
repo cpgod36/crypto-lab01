@@ -6,7 +6,9 @@
 *.pdb
 *.ilk
 project_01_source/dh
-harness
+project_01_source/build/
+tests/harness
+*.d
 
 # Bai nop duoc tao rieng
 *.zip
@@ -15,9 +17,14 @@ harness
 *.aux
 *.log
 *.toc
+*.los
+*.lof
+*.lot
 *.synctex.gz
 *.fdb_latexmk
 *.fls
+# Ban PDF bien dich thu; ban nop dat trong project_01_report/
+report_src/main.pdf
 
 # Python va IDE
 __pycache__/
