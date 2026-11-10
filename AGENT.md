@@ -19,9 +19,15 @@ Repo này là bài Lab 01 của một nhóm 3 sinh viên, môn Nhập môn mã h
 |---|---|---|---|
 | Võ Phùng Nhật Long (24120088) | `bigint` | `bigint.h`, `bigint.cpp` | `sections/01_so_lon.tex` |
 | Trần Nam Việt (24120155) | `prime-rng` | `random.h`, `random.cpp`, `prime.h`, `prime.cpp` | `sections/02_kiem_tra_nguyen_to.tex`, `sections/03_so_ngau_nhien.tex` |
-| Phan Chí Cao (24120026, lead) | `dh-main` | `main.cpp`, `Makefile`, `tests/`, chép thư viện giảng viên vào `project_01_source/lib/` | `sections/04_diffie_hellman.tex`, `05_mo_ta_chuong_trinh.tex`, `06_tu_danh_gia.tex`, `phan_cong.tex`, `main.tex` |
+| Phan Chí Cao (24120026, lead) | `dh-main` | `dh.h`, `dh.cpp`, `main.cpp`, `Makefile`, `tests/` | `sections/04_diffie_hellman.tex`, `05_mo_ta_chuong_trinh.tex`, `06_tu_danh_gia.tex`, `phan_cong.tex`, `main.tex` |
 
 Code nằm trong `project_01_source/`, báo cáo nằm trong `report_src/` (các tệp `sections/` ở trên tính từ thư mục này).
+
+**Khung code đã dựng sẵn.**
+- Mỗi tệp `.h` đã khai báo đủ giao diện.
+- Mỗi tệp `.cpp` hiện chỉ có hàm gọi `chua_cai_dat(...)`, tức ném `std::logic_error`. Việc của từng người là thay các hàm đó bằng phần cài đặt thật, không đổi chữ ký hàm.
+- `main.cpp` đã viết xong luồng Diffie-Hellman.
+- `lib/fips202/` là thư viện của giảng viên, chép nguyên bản.
 
 **Hạn nộp: 7:00 sáng thứ Ba 17/11/2026.** Nhóm tự đặt hạn nộp là 22:00 thứ Hai 16/11; lịch theo ngày nằm trong [SETUP.md](SETUP.md).
 
@@ -53,12 +59,10 @@ Nhiều khả năng người chấm dùng **Linux với g++**: thư viện mẫu
 
 - Thư viện **không** biên dịch được trên Windows MinGW (thiếu `sys/random.h`). Hãy build và test trên Linux hoặc WSL.
 - Đã thử: thư viện biên dịch sạch với `g++ -std=c++14 -Wall -Wextra -Wpedantic` trên g++ 16.2.
-- Build bằng `Makefile` trong `project_01_source/`, theo mẫu `docs/prng_sample/Makefile`. Lệnh build cũng phải ghi trong báo cáo mục 5. Lệnh dự kiến:
-
-  ```bash
-  g++ -std=c++14 -O2 -Wall -Wextra -Wpedantic -I lib/fips202 \
-      main.cpp bigint.cpp random.cpp prime.cpp lib/fips202/prng.cpp lib/fips202/fips202.c -o dh
-  ```
+- **Build:** `make` trong `project_01_source/` tạo ra `./dh`; `make clean` để dọn. Cờ biên dịch là `-std=c++14 -O2 -Wall -Wextra -Wpedantic`. Lệnh build cũng phải ghi trong báo cáo mục 5.
+- **Kiểm thử:** `make` trong `tests/`. Lệnh này build `tests/harness` (liên kết mọi tệp `.cpp` trừ `main.cpp`) và `dh`, rồi chạy `diff_test.py`.
+  - Kết quả in theo từng phần (Long, Việt, Cao), nên mỗi người xem được tiến độ của mình. Hàm chưa cài đặt sẽ hiện là `LOI chua cai dat: ...`.
+  - Cần Python 3 và `sympy`.
 
 ## Quy tắc code
 
@@ -66,48 +70,23 @@ Nhiều khả năng người chấm dùng **Linux với g++**: thư viện mẫu
 - Không dùng `<bits/stdc++.h>` hay tính năng từ C++17 trở lên.
 - `__int128` được phép vì môi trường là g++ (mẫu `u512_sample.h` cũng dùng), nhưng không bắt buộc.
 - Lưu file UTF-8.
-- Bọc hàm `main()` trong `#ifndef LAB01_NO_MAIN`, vì `tests/harness.cpp` include `main.cpp` và có `main` riêng.
 - Biên dịch phải không có lỗi và nên không có cảnh báo với `-Wall -Wextra -Wpedantic`.
+- Có thể thêm hàm phụ trợ vào tệp của mình. Đặt trong `namespace { }` nếu chỉ dùng nội bộ; nếu cần dùng chung thì khai báo trong `.h` và báo người dùng tệp đó.
 
 ## Giao diện dùng chung
 
-Đây là đề xuất để Long và Việt chốt, tên hàm theo `docs/prng_sample/src/dh_sample.h`. Mẫu dùng `uint512_t` cố định; nhóm có thể dùng `BigInt` độ dài động, vì đề cho phép tự viết chương trình khác. Kiểu động đáp ứng yêu cầu đổi số bit dễ hơn; nếu chọn kiểu cố định thì phải có cả kiểu 1024 và 2048 bit, hoặc dùng template.
+**Các tệp `.h` trong `project_01_source/` là nguồn chuẩn duy nhất**, kèm chú thích về hành vi của từng hàm. Muốn đổi chữ ký thì phải báo người phụ trách tệp đó và sửa cả `tests/harness.cpp`. Tóm tắt:
 
-```cpp
-// bigint.h (Long)
-class BigInt {
-public:
-    BigInt();
-    BigInt(uint64_t value);
-    static BigInt from_hex(const std::string&);
-    static BigInt from_decimal(const std::string&);
-    std::string to_hex() const;
-    std::string to_decimal() const;
-    bool is_zero() const;
-    bool is_odd() const;
-    size_t bit_length() const;
-    bool bit(size_t index) const;
-    static int compare(const BigInt&, const BigInt&);  // -1, 0, 1
-    uint32_t mod_small(uint32_t divisor) const;
-    // Cùng các toán tử: + - * / % << >> == != < <= > >=
-    // Phép trừ cho kết quả âm phải ném ngoại lệ.
-};
-BigInt modular_exponentiation(const BigInt& base, const BigInt& exp, const BigInt& mod);
+| Tệp | Nội dung |
+|---|---|
+| `bigint.h` | `BigInt`: limb `uint32_t` riêng tư, `from_limbs`, `from_hex`, `from_decimal`, `to_hex`, `to_decimal`, `bit_length`, `bit`, `mod_small`, `compare`, `divmod`, các toán tử, `modular_exponentiation` |
+| `random.h` | `random_init`, `random_init_fixed`, `random_bits`, `random_range` (bọc PRNG của giảng viên) |
+| `prime.h` | `is_probable_prime`, `generate_safe_prime` |
+| `dh.h` | `generate_generator`, `generate_private_key`, `is_valid_public_value` |
 
-// random.h (Việt): bọc thư viện PRNG của giảng viên
-void random_init(prng_ctx* ctx);                         // seed 32 byte từ randombytes()
-void random_init_fixed(prng_ctx* ctx, const uint8_t* seed, size_t len);  // để kiểm thử lặp lại được
-BigInt random_bits(prng_ctx* ctx, size_t bits);
-BigInt random_range(prng_ctx* ctx, const BigInt& low, const BigInt& high);  // phân phối đều, gồm cả hai đầu
+Tên hàm theo `docs/prng_sample/src/dh_sample.h`. Mẫu dùng `uint512_t` cố định; nhóm dùng `BigInt` độ dài động, vì đề cho phép tự viết chương trình khác và kiểu động đáp ứng yêu cầu đổi số bit dễ hơn.
 
-// prime.h (Việt)
-bool is_probable_prime(prng_ctx* ctx, const BigInt& n, int rounds);
-BigInt generate_safe_prime(prng_ctx* ctx, size_t bitsize = 512);
-
-// main.cpp (Cao)
-BigInt generate_generator(prng_ctx* ctx, const BigInt& p);
-BigInt generate_private_key(prng_ctx* ctx, const BigInt& p);
-```
+PR #1 cũ của Long viết theo cấu trúc trước đây (một tệp `.cpp`, `limbs` công khai). Có thể chuyển phần cài đặt đó vào `bigint.cpp` mới, sửa theo review trên PR #1.
 
 ## Tài liệu của giảng viên và lỗi đã biết
 

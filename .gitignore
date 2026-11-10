@@ -6,7 +6,9 @@
 *.pdb
 *.ilk
 project_01_source/dh
-harness
+project_01_source/build/
+tests/harness
+*.d
 
 # Bai nop duoc tao rieng
 *.zip

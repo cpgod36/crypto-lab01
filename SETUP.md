@@ -72,17 +72,36 @@ Không commit thẳng lên `main`. GitHub không tự chặn việc này trên r
 
 ## Biên dịch và kiểm thử
 
-Toàn bộ mã nguồn nằm trong `project_01_source/`, gồm cả thư viện của giảng viên mà Cao sẽ chép vào `lib/`. Khi đã có `Makefile`:
+Khung mã nguồn đã dựng sẵn trong `project_01_source/`:
+
+| Tệp | Người viết | Ghi chú |
+|---|---|---|
+| `bigint.h`, `bigint.cpp` | Long | Số lớn, lũy thừa mô-đun |
+| `random.h`, `random.cpp` | Việt | Bọc PRNG của giảng viên |
+| `prime.h`, `prime.cpp` | Việt | Miller-Rabin, sinh số nguyên tố an toàn |
+| `dh.h`, `dh.cpp` | Cao | Phần tử sinh, khóa riêng, kiểm tra giá trị công khai |
+| `main.cpp` | Cao | Luồng Diffie-Hellman, đã viết xong |
+| `Makefile` | Cao | |
+| `lib/fips202/` | Giảng viên | Không sửa |
+
+Các tệp `.h` đã khai báo đủ hàm, và đó là giao diện chung của cả nhóm. Các tệp `.cpp` hiện chỉ có hàm rỗng, gọi tới sẽ báo `chua cai dat: <tên hàm>`. **Việc của bạn là thay các hàm rỗng trong tệp của mình bằng phần cài đặt thật, giữ nguyên chữ ký hàm.**
+
+**Biên dịch và chạy** (trên Linux/WSL):
 
 ```bash
 cd project_01_source
 make
-./dh
+./dh                # hoặc ./dh --help để xem các tùy chọn
 ```
 
-Lệnh `g++` đầy đủ nằm trong [AGENT.md](AGENT.md). Trước khi có `Makefile`, mỗi người tự biên dịch phần của mình kèm một hàm `main` thử nghiệm riêng, nhưng không commit hàm đó.
+**Kiểm thử** (cần Python 3 và `sympy`):
 
-Kiểm thử đối chiếu nằm trong `tests/`. Bộ này **hiện chưa chạy được**: Cao cần cập nhật nó theo giao diện mới và thay phần ChaCha20 bằng đối chiếu với `hashlib.shake_128`.
+```bash
+cd tests
+make
+```
+
+Lệnh này build và đối chiếu chương trình với Python và `sympy`, rồi in kết quả theo từng phần: Số lớn (Long), Ngẫu nhiên và Nguyên tố (Việt), Diffie-Hellman và Đầu cuối (Cao). Mỗi người xem phần của mình để biết đã đúng chưa; phần nào dựa trên phần chưa làm xong thì sẽ báo lỗi theo. Bộ kiểm thử đã được thử với một bản cài đặt tham chiếu đúng: đạt tất cả, chạy khoảng 15 giây.
 
 ## Lịch làm việc
 
