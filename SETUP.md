@@ -4,11 +4,16 @@ Tài liệu này giúp bạn cài đặt và làm việc trên repo Lab 01 (số
 
 ## Ai làm gì
 
-| Thành viên | MSSV | Nhánh | Phần code | Phần báo cáo |
-|---|---|---|---|---|
-| Võ Phùng Nhật Long | 24120088 | `bigint` | `BigInt`, `modular_exponentiation` | Mục 1. Hệ thống số lớn |
-| Trần Nam Việt | 24120155 | `prime-rng` | Miller-Rabin, `generate_safe_prime`, bọc thư viện PRNG của giảng viên | Mục 2. Kiểm tra nguyên tố, mục 3. Số ngẫu nhiên (điểm cộng) |
-| Phan Chí Cao (lead) | 24120026 | `dh-main` | `generate_private_key`, chọn `g`, `main`, `Makefile`, ghép và kiểm thử | Mục 4, 5, 6; ghép báo cáo; đóng gói zip |
+| Thành viên | MSSV | GitHub | Issue | Nhánh | Phần code | Phần báo cáo |
+|---|---|---|---|---|---|---|
+| Võ Phùng Nhật Long | 24120088 | `nhlcngdz` | #4 | `bigint-v2` | `bigint.cpp`: số lớn, `modular_exponentiation` | Mục 1. Hệ thống số lớn |
+| Trần Nam Việt | 24120155 | `VitVungVe` | #5 | `prime-rng` | `random.cpp`, `prime.cpp`: bọc PRNG của giảng viên, Miller-Rabin, `generate_safe_prime` | Mục 2. Kiểm tra nguyên tố, mục 3. Số ngẫu nhiên (điểm cộng) |
+| Phan Chí Cao (lead) | 24120026 | `cpgod36` | #6 | `dh-main` | `dh.cpp`: phần tử sinh, khóa riêng, kiểm tra giá trị công khai; `main.cpp`, `Makefile`, `tests/`; ghép và kiểm thử | Mục 4, 5, 6; ghép báo cáo; đóng gói zip |
+
+**Theo dõi công việc trên GitHub:**
+- **Issue tổng #7** (đã ghim) có hạn nộp và các mốc chung.
+- **Mỗi người có một issue riêng** với checklist theo ngày. Tick vào khi xong việc.
+- **Milestone "Nộp Lab 01"** cho biết phần trăm hoàn thành của cả nhóm.
 
 ## Tài liệu giảng viên cấp thêm
 
@@ -29,7 +34,7 @@ Thư viện của giảng viên chỉ chạy trên Linux/macOS, vì dùng `getra
    ```
 
    Nếu `pip` báo lỗi "externally-managed-environment", dùng `sudo apt install python3-sympy` thay thế.
-3. **Gửi username GitHub cho Cao** để được mời vào repo, rồi chấp nhận lời mời.
+3. **Kiểm tra quyền truy cập repo.** Cả 3 thành viên đã có quyền ghi. Nếu chưa vào được repo, kiểm tra email hoặc https://github.com/notifications để chấp nhận lời mời.
 4. **Tải repo về và khai báo tên của bạn.** Nên clone vào thư mục trong Linux (ví dụ `~/`) thay vì `/mnt/c/...` để build nhanh hơn.
 
    ```bash
@@ -109,16 +114,18 @@ Lệnh này build và đối chiếu chương trình với Python và `sympy`, r
 
 | Ngày | Long | Việt | Cao |
 |---|---|---|---|
-| **T4 11/11** | Sửa PR #1 theo review | Viết `random.h/.cpp` bọc PRNG, dựa trên nhánh `bigint` | Chép thư viện vào `lib/`, viết `Makefile`, cập nhật `tests/` sang giao diện mới |
-| **T5 12/11** | Hoàn tất PR #1 (Cao merge); đo lại hiệu năng trên Linux | Miller-Rabin; bắt đầu viết báo cáo mục 3 (điểm cộng) | `main.cpp`: chọn `g`, `generate_private_key`, luồng Diffie-Hellman |
-| **T6 13/11** | Chuyển báo cáo mục 1 sang LaTeX; commit script test | `generate_safe_prime` và sàng; mở PR | Chạy kiểm thử đối chiếu; viết báo cáo mục 4 |
-| **T7 14/11** | Review PR của Việt | Sửa theo review; viết báo cáo mục 2 | Ghép toàn bộ, kiểm thử đầu cuối trên Linux. **Khóa code cuối ngày** |
-| **CN 15/11** | Rà lại báo cáo | Hoàn tất mục 2 và 3 | Đo hiệu năng trên code cuối; viết mục 5 và 6 |
-| **T2 16/11** | Đọc chéo bản PDF | Đọc chéo bản PDF | Ghép thành PDF, chạy danh sách kiểm tra, đóng gói zip, **nộp trước 22:00** |
+| **T4 11/11** | Chuyển code `BigInt` từ PR #1 vào `bigint.cpp` mới (nhánh `bigint-v2`), sửa theo review | Cài môi trường; `random.cpp` | ~~Dựng khung mã nguồn, `Makefile`, `tests/`, khung báo cáo~~ (xong, PR #3) |
+| **T5 12/11** | Phần "So lon" trong `tests` đạt hết; mở PR, đóng PR #1; đo lại hiệu năng trên Linux | `is_probable_prime`; bắt đầu báo cáo mục 3 (điểm cộng) | `dh.cpp`; đọc lại `main.cpp`; review và merge PR của Long |
+| **T6 13/11** | Báo cáo mục 1 | `generate_safe_prime` và sàng; phần "Ngau nhien", "Nguyen to" đạt hết; mở PR | Phần "Diffie-Hellman" đạt hết; báo cáo mục 4 |
+| **T7 14/11** | Review PR của Việt | Sửa theo review; viết báo cáo mục 2 | Merge PR của Việt; ghép và kiểm thử đầu cuối trên Linux. **Khóa code cuối ngày** |
+| **CN 15/11** | Rà lại mục 1 với số liệu trên code cuối | Hoàn tất mục 2 và 3 | Đo hiệu năng trên code cuối; viết mục 5, 6; điền bảng phân công |
+| **T2 16/11** | Đọc chéo bản PDF | Đọc chéo bản PDF | Điền trang bìa, ghép PDF, chạy danh sách kiểm tra, đóng gói zip, **nộp trước 22:00** |
+
+Checklist chi tiết của từng người nằm trong issue #4, #5, #6.
 
 Nguyên tắc chung:
 
-- **Không chờ nhau.** Giao diện `BigInt` gần như đã cố định, nên Việt và Cao có thể tạo nhánh từ `origin/bigint` ngay. Khi PR #1 vào `main` thì merge `main` vào nhánh của mình.
+- **Không chờ nhau.** Các tệp `.h` đã cố định giao diện, nên mỗi người viết phần của mình được ngay. Phần nào cần `BigInt` để chạy thử thì tạm dựa trên nhánh `bigint-v2` của Long. Khi PR của Long vào `main` thì merge `main` vào nhánh của mình.
 - **Viết lý thuyết sớm.** Phần lý thuyết của báo cáo (mục 2, 3, 4) không phụ thuộc vào code, nên viết song song từ đầu.
 - **Khóa code từ tối thứ Bảy.** Sau đó chỉ sửa lỗi, không thêm tính năng, để số liệu trong báo cáo khớp với code nộp.
 - **Ưu tiên khi thiếu thời gian:** chương trình chạy đúng trên Linux, rồi báo cáo đủ 6 mục, rồi mục 3 (điểm cộng), cuối cùng mới đến tối ưu.
