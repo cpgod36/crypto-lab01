@@ -84,14 +84,54 @@ Lệnh `g++` đầy đủ nằm trong [AGENT.md](AGENT.md). Trước khi có `Ma
 
 Kiểm thử đối chiếu nằm trong `tests/`. Bộ này **hiện chưa chạy được**: Cao cần cập nhật nó theo giao diện mới và thay phần ChaCha20 bằng đối chiếu với `hashlib.shake_128`.
 
-## Thứ tự làm
+## Lịch làm việc
 
-1. **Long và Việt chốt giao diện `BigInt`** dựa trên đề xuất trong [AGENT.md](AGENT.md). Long merge sớm một bản khung để hai bạn còn lại có thể biên dịch.
-2. **Cao dựng khung build:** chép thư viện vào `project_01_source/lib/`, viết `Makefile`, cập nhật `tests/`.
-3. **Mỗi người làm phần của mình.** Khi `BigInt` chưa xong, có thể tạm thử logic bằng số nhỏ.
-4. **Cao ghép và chạy toàn bộ kiểm thử.**
-5. **Mỗi người viết phần báo cáo của mình** thành một file `.md` trong `report_src/`, gồm cả số liệu đo được. Cao ghép lại thành PDF.
-6. **Cao đóng gói và nộp** theo danh sách kiểm tra dưới đây.
+**Hạn nộp: 7:00 sáng thứ Ba 17/11/2026.** Nhóm tự đặt hạn nộp là **22:00 tối thứ Hai 16/11** để còn thời gian xử lý sự cố.
+
+| Ngày | Long | Việt | Cao |
+|---|---|---|---|
+| **T4 11/11** | Sửa PR #1 theo review | Viết `random.h/.cpp` bọc PRNG, dựa trên nhánh `bigint` | Chép thư viện vào `lib/`, viết `Makefile`, cập nhật `tests/` sang giao diện mới |
+| **T5 12/11** | Hoàn tất PR #1 (Cao merge); đo lại hiệu năng trên Linux | Miller-Rabin; bắt đầu viết báo cáo mục 3 (điểm cộng) | `main.cpp`: chọn `g`, `generate_private_key`, luồng Diffie-Hellman |
+| **T6 13/11** | Chuyển báo cáo mục 1 sang LaTeX; commit script test | `generate_safe_prime` và sàng; mở PR | Chạy kiểm thử đối chiếu; viết báo cáo mục 4 |
+| **T7 14/11** | Review PR của Việt | Sửa theo review; viết báo cáo mục 2 | Ghép toàn bộ, kiểm thử đầu cuối trên Linux. **Khóa code cuối ngày** |
+| **CN 15/11** | Rà lại báo cáo | Hoàn tất mục 2 và 3 | Đo hiệu năng trên code cuối; viết mục 5 và 6 |
+| **T2 16/11** | Đọc chéo bản PDF | Đọc chéo bản PDF | Ghép thành PDF, chạy danh sách kiểm tra, đóng gói zip, **nộp trước 22:00** |
+
+Nguyên tắc chung:
+
+- **Không chờ nhau.** Giao diện `BigInt` gần như đã cố định, nên Việt và Cao có thể tạo nhánh từ `origin/bigint` ngay. Khi PR #1 vào `main` thì merge `main` vào nhánh của mình.
+- **Viết lý thuyết sớm.** Phần lý thuyết của báo cáo (mục 2, 3, 4) không phụ thuộc vào code, nên viết song song từ đầu.
+- **Khóa code từ tối thứ Bảy.** Sau đó chỉ sửa lỗi, không thêm tính năng, để số liệu trong báo cáo khớp với code nộp.
+- **Ưu tiên khi thiếu thời gian:** chương trình chạy đúng trên Linux, rồi báo cáo đủ 6 mục, rồi mục 3 (điểm cộng), cuối cùng mới đến tối ưu.
+
+## Viết báo cáo
+
+Báo cáo viết bằng LaTeX trong `report_src/`, theo template báo cáo của khoa. Hướng dẫn và cách sửa lỗi thường gặp nằm trong [report_src/README.md](report_src/README.md).
+
+1. **Cài LaTeX.**
+   - **Trên Windows:** dùng [MiKTeX](https://miktex.org/); phần này không cần WSL. MiKTeX tự tải các gói còn thiếu ở lần biên dịch đầu.
+   - **Biên dịch:** cài extension **LaTeX Workshop** trong VS Code, rồi mở thư mục `report_src/`. Mỗi lần lưu, file sẽ tự biên dịch.
+2. **Mỗi người chỉ sửa file phần của mình** trong `report_src/sections/`:
+
+   | Tệp | Mục của đề | Người viết |
+   |---|---|---|
+   | `01_so_lon.tex` | 2.5.1 Hệ thống xử lý số lớn | Long |
+   | `02_kiem_tra_nguyen_to.tex` | 2.5.2 Kiểm tra số nguyên tố | Việt |
+   | `03_so_ngau_nhien.tex` | 2.5.3 Số ngẫu nhiên (điểm cộng) | Việt |
+   | `04_diffie_hellman.tex` | 2.5.4 Diffie-Hellman và ứng dụng | Cao |
+   | `05_mo_ta_chuong_trinh.tex` | 2.5.5 Mô tả chương trình | Cao |
+   | `06_tu_danh_gia.tex` | 2.5.6 Tự đánh giá | Cao |
+   | `phan_cong.tex`, `main.tex` | Phân công, trang bìa | Cao |
+
+3. **Thêm tài liệu tham khảo** vào khối có tên mình trong `sections/tailieu.tex`, rồi trích dẫn bằng `\cite{...}`.
+4. **Muốn xem cách trình bày bảng, hình, công thức hay sơ đồ** thì chép mẫu từ `sections/vi_du.tex`. File này không được đưa vào báo cáo.
+5. **Biên dịch thử trước khi commit.** Không commit `main.pdf`; bản PDF nộp sẽ do Cao đặt vào `project_01_report/`.
+
+Một số lưu ý về nội dung, theo gợi ý của template:
+
+- Báo cáo viết cho giảng viên: trình bày giải pháp cuối cùng và kết quả. Không đưa chuyện nội bộ của nhóm (review, nhắc tên `AGENT.md`, lỗi trong các bản nháp) vào.
+- Mỗi khẳng định nên có số liệu hoặc nguồn. Số liệu phải đo trên code cuối, và ghi rõ môi trường đo.
+- Không dán mã nguồn dài; chỉ cần nêu tên hàm, tên tệp.
 
 ## Làm việc với agent
 
@@ -107,7 +147,9 @@ Dù agent viết phần nào, bạn vẫn là người chịu trách nhiệm v�
 - [ ] Chạy không tham số sinh được `p` 512 bit, và hai bí mật chung trùng nhau.
 - [ ] Kiểm thử đối chiếu đạt, không có ca sai.
 - [ ] Báo cáo có đủ 6 mục của đề, gồm cả mục 3 (điểm cộng), có lệnh build và cách chạy, và có tên cùng MSSV của cả 3 người.
-- [ ] File nộp đúng tên và đúng cấu trúc. `project_01_source/` chứa mọi file cần để build (`.cpp`, `.h`, `.c`, `Makefile`). Không đưa vào `.gitkeep`, file build, `tests/`, `report_src/`, `docs/`:
+- [ ] Báo cáo không còn chỗ trống `[...]`: tìm dấu `[` trong `main.tex` và `sections/`. Bảng phân công đã điền mức độ hoàn thành.
+- [ ] Biên dịch báo cáo hai lần (`pdflatex main.tex`) để mục lục đúng, rồi chép `main.pdf` vào `project_01_report/`.
+- [ ] File nộp đúng tên và đúng cấu trúc. `project_01_source/` chứa mọi file cần để build (`.cpp`, `.h`, `.c`, `Makefile`). Không đưa vào `.gitkeep`, file build, `tests/`, `report_src/`, `docs/`, và cả `template_bao_cao.zip` đang nằm trong `project_01_report/` trên máy Cao:
 
   ```text
   24120026-24120088-24120155.zip
@@ -122,7 +164,8 @@ Dù agent viết phần nào, bạn vẫn là người chịu trách nhiệm v�
 
 Nhóm đã quyết định không hỏi giảng viên, và nộp nhiều file. Cao kiểm tra các việc còn lại:
 
-- [ ] **Hạn nộp:** đề chỉ ghi 2 tuần kể từ lúc đăng. Xem ngày cụ thể trên trang môn học.
+- [x] **Hạn nộp:** 7:00 sáng thứ Ba 17/11/2026.
+- [ ] **Trang bìa:** điền loại báo cáo, tên giảng viên và lớp vào `report_src/main.tex` (các dòng đang để `[...]`).
 - [ ] **Phiên bản đề:** PDF được tạo ngày 30/10/2025, cần xác nhận đây là đề của năm nay.
 - [ ] **Thứ tự MSSV trong tên file:** đề yêu cầu theo danh sách lớp. Tên trên đang xếp theo MSSV tăng dần, cần đối chiếu lại.
 - [ ] **Quy định về AI:** đề không nhắc đến việc này. Kiểm tra quy định của môn để biết có cần khai báo trong báo cáo không.

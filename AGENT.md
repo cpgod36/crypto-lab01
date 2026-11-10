@@ -17,11 +17,24 @@ Repo này là bài Lab 01 của một nhóm 3 sinh viên, môn Nhập môn mã h
 
 | Thành viên | Nhánh | Code | Báo cáo |
 |---|---|---|---|
-| Võ Phùng Nhật Long (24120088) | `bigint` | `bigint.h`, `bigint.cpp` | `report_src/01-bigint.md` |
-| Trần Nam Việt (24120155) | `prime-rng` | `random.h`, `random.cpp`, `prime.h`, `prime.cpp` | `report_src/02-primality.md`, `report_src/03-randomness.md` |
-| Phan Chí Cao (24120026, lead) | `dh-main` | `main.cpp`, `Makefile`, `tests/`, chép thư viện giảng viên vào `project_01_source/lib/` | `report_src/04-dh-application.md`, `05-program.md`, `06-self-review.md` |
+| Võ Phùng Nhật Long (24120088) | `bigint` | `bigint.h`, `bigint.cpp` | `sections/01_so_lon.tex` |
+| Trần Nam Việt (24120155) | `prime-rng` | `random.h`, `random.cpp`, `prime.h`, `prime.cpp` | `sections/02_kiem_tra_nguyen_to.tex`, `sections/03_so_ngau_nhien.tex` |
+| Phan Chí Cao (24120026, lead) | `dh-main` | `main.cpp`, `Makefile`, `tests/`, chép thư viện giảng viên vào `project_01_source/lib/` | `sections/04_diffie_hellman.tex`, `05_mo_ta_chuong_trinh.tex`, `06_tu_danh_gia.tex`, `phan_cong.tex`, `main.tex` |
 
-Code nằm trong `project_01_source/`. Hiện chưa có file nào; người phụ trách sẽ tạo khi bắt đầu.
+Code nằm trong `project_01_source/`, báo cáo nằm trong `report_src/` (các tệp `sections/` ở trên tính từ thư mục này).
+
+**Hạn nộp: 7:00 sáng thứ Ba 17/11/2026.** Nhóm tự đặt hạn nộp là 22:00 thứ Hai 16/11; lịch theo ngày nằm trong [SETUP.md](SETUP.md).
+
+## Báo cáo
+
+- Viết bằng LaTeX (pdfLaTeX + `vntex`), theo template của khoa trong `report_src/`. Đọc [report_src/README.md](report_src/README.md) để biết cách biên dịch và các lỗi thường gặp: ký tự `_ % & #`, `<<` trong `\texttt`, `[` ở đầu dòng.
+- Chỉ sửa tệp phần của thành viên đang hỗ trợ. Tài liệu tham khảo thêm vào khối có tên họ trong `sections/tailieu.tex`.
+- Chép cách trình bày từ `sections/vi_du.tex`; không `\input` tệp đó.
+- Báo cáo viết cho giảng viên đọc:
+  - Không nhắc tới `AGENT.md`, quá trình review hay chuyện nội bộ của nhóm.
+  - Số liệu đo trên code cuối, ghi rõ môi trường đo và cấu hình toán hạng.
+  - Mỗi tài liệu tham khảo phải có thật và đã được đọc.
+- Biên dịch thử hai lần, không lỗi, rồi mới commit. Không commit `main.pdf`.
 
 ## Ràng buộc
 

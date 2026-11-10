@@ -15,9 +15,14 @@ harness
 *.aux
 *.log
 *.toc
+*.los
+*.lof
+*.lot
 *.synctex.gz
 *.fdb_latexmk
 *.fls
+# Ban PDF bien dich thu; ban nop dat trong project_01_report/
+report_src/main.pdf
 
 # Python va IDE
 __pycache__/

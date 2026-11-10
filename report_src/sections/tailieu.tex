@@ -1,0 +1,18 @@
+% vntex đặt lại \refname ở đầu tài liệu, nên phải khai báo tại đây thay vì trong main.tex
+\renewcommand{\refname}{Tài liệu tham khảo}
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+% Mỗi người thêm tài liệu vào khối của mình để tránh xung đột khi merge.
+% Đặt khóa theo dạng <họ tác giả><năm>, chỉ đưa vào tài liệu thực sự đã đọc và có trích dẫn \cite{...}.
+\begin{thebibliography}{99}
+
+% ----- Chung: tài liệu đề bài dẫn -----
+\bibitem{galbraith-ch20}
+S. D. Galbraith. \emph{Mathematics of Public Key Cryptography}, Chương 20. \url{https://www.math.auckland.ac.nz/~sgal018/crypto-book/ch20.pdf}
+
+% ----- Long -----
+
+% ----- Việt -----
+
+% ----- Cao -----
+
+\end{thebibliography}
