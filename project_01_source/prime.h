@@ -6,7 +6,7 @@
 #include <cstddef>
 
 #include "bigint.h"
-#include "prng.h"
+#include "lib/fips202/prng.h"
 
 // Kiem tra nguyen to xac suat (chia thu cho so nho, roi Miller-Rabin `rounds` vong voi co so ngau nhien).
 // Xac suat nhan nham hop so khong qua 4^-rounds.

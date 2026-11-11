@@ -87,6 +87,7 @@ Khung mã nguồn đã dựng sẵn trong `project_01_source/`:
 | `dh.h`, `dh.cpp` | Cao | Phần tử sinh, khóa riêng, kiểm tra giá trị công khai |
 | `main.cpp` | Cao | Luồng Diffie-Hellman, đã viết xong |
 | `Makefile` | Cao | |
+| `prng_lib.cpp` | Cao | Gom thư viện của giảng viên để `g++ *.cpp` biên dịch được |
 | `lib/fips202/` | Giảng viên | Không sửa |
 
 Các tệp `.h` đã khai báo đủ hàm, và đó là giao diện chung của cả nhóm. Các tệp `.cpp` hiện chỉ có hàm rỗng, gọi tới sẽ báo `chua cai dat: <tên hàm>`. **Việc của bạn là thay các hàm rỗng trong tệp của mình bằng phần cài đặt thật, giữ nguyên chữ ký hàm.**
@@ -95,9 +96,11 @@ Các tệp `.h` đã khai báo đủ hàm, và đó là giao diện chung của 
 
 ```bash
 cd project_01_source
-make
+make                # hoặc, không cần make: g++ -std=c++14 -O2 *.cpp -o dh
 ./dh                # hoặc ./dh --help để xem các tùy chọn
 ```
+
+Cả hai lệnh biên dịch đều phải chạy được, vì không biết người chấm sẽ dùng lệnh nào. Thêm tệp `.cpp` mới vào `project_01_source/` thì phải thêm cả vào `SRCS` trong `Makefile`. Đừng chép tệp `.cpp` nào từ `lib/` ra ngoài, vì `prng_lib.cpp` đã gom thư viện của giảng viên và chép ra sẽ gây lỗi trùng định nghĩa.
 
 **Kiểm thử** (cần Python 3 và `sympy`):
 

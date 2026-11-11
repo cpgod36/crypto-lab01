@@ -62,6 +62,10 @@ Nhiều khả năng người chấm dùng **Linux với g++**: thư viện mẫu
 - Thư viện **không** biên dịch được trên Windows MinGW (thiếu `sys/random.h`). Hãy build và test trên Linux hoặc WSL.
 - Đã thử: thư viện biên dịch sạch với `g++ -std=c++14 -Wall -Wextra -Wpedantic` trên g++ 16.2.
 - **Build:** `make` trong `project_01_source/` tạo ra `./dh`; `make clean` để dọn. Cờ biên dịch là `-std=c++14 -O2 -Wall -Wextra -Wpedantic`. Lệnh build cũng phải ghi trong báo cáo mục 5.
+- **Lệnh không cần `make` cũng phải chạy được:** `g++ -std=c++14 -O2 *.cpp -o dh` trong `project_01_source/`. Người chấm có thể dùng lệnh này, vì đề chỉ liệt kê `*.cpp`. Để lệnh này chạy được:
+  - Các tệp `.h` include thư viện theo đường dẫn tương đối `"lib/fips202/prng.h"`, không cần `-I`.
+  - `prng_lib.cpp` gom `lib/fips202/fips202.c` và `prng.cpp` vào một đơn vị biên dịch. Không biên dịch riêng các tệp trong `lib/` nữa, nếu không sẽ trùng định nghĩa.
+  - Tệp `.cpp` mới phải thêm vào `SRCS` trong `Makefile`. Nếu không phải mã nguồn của chương trình thì không đặt trong `project_01_source/`.
 - **Kiểm thử:** `make` trong `tests/`. Lệnh này build `tests/harness` (liên kết mọi tệp `.cpp` trừ `main.cpp`) và `dh`, rồi chạy `diff_test.py`.
   - Kết quả in theo từng phần (Long, Việt, Cao), nên mỗi người xem được tiến độ của mình. Hàm chưa cài đặt sẽ hiện là `LOI chua cai dat: ...`.
   - Cần Python 3 và `sympy`.

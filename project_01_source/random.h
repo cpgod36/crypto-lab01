@@ -7,7 +7,7 @@
 #include <cstdint>
 
 #include "bigint.h"
-#include "prng.h"
+#include "lib/fips202/prng.h"
 
 // Seed ctx bang 32 byte lay tu randombytes() (getrandom cua he dieu hanh).
 void random_init(prng_ctx* ctx);
