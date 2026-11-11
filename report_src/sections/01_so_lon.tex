@@ -1,22 +1,172 @@
-% Phụ trách: Long. Mục 2.5.1 của đề: mô tả chi tiết kiểu dữ liệu số lớn và cách các toán tử hoạt động.
-% Chuyển nội dung từ report_src/01-bigint.md (PR #1) sang tệp này. Tài liệu tham khảo thêm vào khối "Long" trong tailieu.tex.
+% Phụ trách: Võ Phùng Nhật Long -- 24120088.
 \section{Hệ thống xử lý số lớn}
 \label{sec:so-lon}
 
-[Lý do cần tự cài đặt số lớn: yêu cầu tối thiểu 512 bit, giới hạn của kiểu có sẵn.]
+Diffie--Hellman cần số nguyên tố ít nhất 512 bit, vượt giới hạn 64 bit của
+\texttt{uint64\_t}. Nhóm tự cài đặt kiểu số nguyên không âm \texttt{BigInt}
+trong \texttt{bigint.h} và \texttt{bigint.cpp}, dùng C++14 và thư viện chuẩn.
+Độ dài động cho phép thay đổi số bit mà không phải đổi kiểu dữ liệu.
 
 \subsection{Biểu diễn dữ liệu}
 
-[Cơ số, thứ tự lưu limb, biểu diễn số 0, bất biến của kiểu dữ liệu.]
+Với $B=2^{32}$, số $a$ được biểu diễn bởi
+\[
+ a=\sum_{i=0}^{n-1}a_i B^i,\qquad 0\leq a_i<B.
+\]
+Các limb \texttt{uint32\_t} nằm trong \texttt{std::vector} theo thứ tự thấp
+trước. Ví dụ, \texttt{0x1234567890abcdef} có hai limb
+\texttt{0x90abcdef} và \texttt{0x12345678}. Số 0 dùng vector rỗng;
+số khác 0 luôn có limb cao nhất khác 0.
+
+Mảng limb là thành viên riêng tư. Hàm \texttt{from\_limbs} nhận vector,
+bỏ các limb 0 ở đầu cao rồi tạo số; \texttt{limbs()} chỉ trả tham chiếu
+hằng để đọc. Các toán tử cũng chuẩn hóa kết quả trước khi trả về.
+Nhờ bất biến này, so sánh có thể xét số limb trước, rồi xét từng limb
+từ cao xuống thấp.
 
 \subsection{Các phép toán}
 
-[Cộng, trừ, dịch bit, nhân, chia và lấy dư (Knuth D), chuyển đổi thập phân và hex: thuật toán và độ phức tạp.]
+\paragraph{Cộng và trừ.}
+Cộng duyệt từ limb thấp lên cao, dùng \texttt{uint64\_t} để chứa
+$a_i+b_i+\mathrm{carry}$ rồi tách 32 bit thấp và phần nhớ.
+Trừ truyền bit mượn theo cùng chiều; nếu $a<b$, toán tử ném
+\texttt{std::underflow\_error}. Cả hai có độ phức tạp $O(n)$ khi
+$n$ là số limb lớn nhất của hai toán hạng.
+
+\paragraph{Dịch bit và truy cập bit.}
+Dịch $s$ bit được tách thành dịch $\lfloor s/32\rfloor$ limb và
+dịch $s\bmod32$ bit, ghép phần vượt biên giữa các limb. Nhánh riêng
+cho phần dịch bit bằng 0 tránh dịch một giá trị 32 bit đúng 32 vị trí.
+Dịch phải quá chiều dài trả số 0. Dịch trái tốn $O(n+\lfloor s/32\rfloor)$
+thời gian và bộ nhớ; dịch phải tốn $O(n)$.
+\texttt{bit(i)} trả false ngoài miền lưu trữ; \texttt{bit\_length()}
+trả 0 với số 0.
+
+\paragraph{Nhân.}
+Nhân trường học ghép mọi cặp limb, có độ phức tạp $O(nm)$ và kết quả
+tối đa $n+m$ limb. Mỗi bước tính
+$a_i b_j+c_{i+j}+\mathrm{carry}$ bằng \texttt{uint64\_t}.
+Giá trị lớn nhất là $(B-1)^2+2(B-1)=B^2-1$, vừa đủ 64 bit.
+
+\paragraph{Chia và lấy dư.}
+\texttt{divmod} đồng thời tính thương $q$ và dư $r$ sao cho
+$u=qv+r$, $0\leq r<v$. Chia cho 0 ném \texttt{std::domain\_error}.
+Nếu $u<v$, kết quả là $q=0$, $r=u$; nếu số chia chỉ có một limb,
+duyệt từ cao xuống thấp với phần dư 64 bit, mất $O(n)$.
+
+Với số chia nhiều limb, dùng thuật toán Knuth D:
+\begin{enumerate}
+\item Dịch cả tử và mẫu $d$ bit để limb cao nhất của mẫu ít nhất $B/2$.
+\item Tại vị trí $j$, lấy hai limb cao để ước lượng thương
+\[
+\widehat q=\left\lfloor\frac{u_{j+m}B+u_{j+m-1}}{v_{m-1}}\right\rfloor,
+\]
+với $m$ là số limb của mẫu. Dùng limb tiếp theo để hiệu chỉnh ước lượng.
+\item Trừ $\widehat qv$ khỏi phần tử đang xét. Nếu còn âm, giảm
+$\widehat q$ một đơn vị và cộng trả $v$ (bước D6).
+\item Ghép các chữ số thương và dịch phải phần dư $d$ bit.
+\end{enumerate}
+Với tử $n$ limb và mẫu $m$ limb, $n\geq m$, độ phức tạp là
+$O((n-m+1)m)$. Kết quả trung gian được giữ cục bộ đến khi đọc xong
+đầu vào, cho phép đối tượng đầu ra trùng đối tượng đầu vào.
+
+\paragraph{Chuyển đổi và phép chia nhỏ.}
+Chuỗi hex được đọc theo nhóm 8 chữ số cho mỗi limb; chấp nhận tiền tố
+\texttt{0x} hoặc \texttt{0X}. Chuỗi thập phân được đọc theo nhóm tối đa
+9 chữ số, nhân tích lũy với $10^9$ rồi cộng nhóm mới. Khi xuất thập phân,
+chia liên tiếp cho $10^9$ và ghép các nhóm, thêm số 0 cho đủ 9 chữ số ở
+những nhóm thấp. Chuyển đổi hex là $O(n)$, chuyển đổi thập phân là
+$O(n^2)$ theo số limb. Chuỗi rỗng, dấu âm, khoảng trắng và ký tự sai
+đều gây \texttt{std::invalid\_argument}; số 0 được xuất thành \texttt{0}.
+
+\texttt{mod\_small} tính dư với mẫu 32 bit bằng cách duyệt từ cao xuống
+thấp: $r\leftarrow(rB+a_i)\bmod v$. Hàm mất $O(n)$, phù hợp cho
+sàng và chia thử với số nguyên tố nhỏ; mẫu 0 gây \texttt{std::domain\_error}.
 
 \subsection{Lũy thừa mô-đun}
 
-[Thuật toán, số phép nhân, trường hợp biên.]
+\texttt{modular\_exponentiation} dùng bình phương và nhân từ bit thấp
+lên cao. Khởi tạo $r=1$, $f=b\bmod M$. Ở bit $i$ của số mũ,
+nếu bit bằng 1 thì cập nhật $r\leftarrow rf\bmod M$, rồi luôn cập nhật
+$f\leftarrow f^2\bmod M$. Mọi tích được tính đủ độ dài trước khi lấy dư,
+nên có thể dài gấp đôi mô-đun.
+
+Với $e>0$, đặt $L=\lfloor\log_2 e\rfloor+1$. Có đúng $L$ phép bình
+phương và $\operatorname{popcount}(e)$ phép nhân tích lũy, tổng không quá
+\[
+ 2L=2\bigl(\lfloor\log_2 e\rfloor+1\bigr).
+\]
+Mũ 512 bit cần tối đa 1024 phép nhân mô-đun. Với mô-đun $n$ limb,
+độ phức tạp là $O(Ln^2)$ khi dùng nhân trường học và Knuth D.
+Mô-đun 0 gây \texttt{std::domain\_error}; mô-đun 1 luôn trả 0,
+kể cả $b^0\bmod1$. Với $M>1$, số mũ 0 trả 1.
 
 \subsection{Kiểm thử và hiệu năng}
 
-[Phương pháp kiểm thử và kết quả. Bảng hiệu năng ghi rõ môi trường đo, kích thước toán hạng, số lần lặp.]
+Mã cuối được biên dịch trên Kali GNU/Linux 2026.2 trong WSL2,
+kernel \texttt{6.6.87.2-}\allowbreak\texttt{microsoft-}\allowbreak\texttt{standard-WSL2}, CPU Intel Core
+i5-12450HX, 12 CPU logic, g++ 16.2.0, cờ
+\texttt{-std=c++14 -O2 -Wall -Wextra -Wpedantic}, không có cảnh báo
+biên dịch. Bộ kiểm thử đối chiếu dùng số nguyên Python làm chuẩn,
+seed 20261111, toán hạng từ 0 đến 4096 bit và các mẫu limb sát biên.
+
+\begingroup
+\renewcommand{\theHtable}{bigint.\arabic{table}}
+\begin{longtable}{|l|r|}
+\caption{Kết quả phần số lớn của bộ kiểm thử đối chiếu.}\label{tab:bigint-tests}\\
+\hline
+\textbf{Phép toán} & \textbf{Số ca đạt / tổng}\\ \hline
+\endhead
+\hline
+\endlastfoot
+Cộng, nhân, so sánh (mỗi loại) & 20.000 / 20.000\\ \hline
+Trừ & 20.001 / 20.001\\ \hline
+Chia & 28.181 / 28.181\\ \hline
+Lấy dư & 28.180 / 28.180\\ \hline
+Dịch trái, dịch phải (mỗi loại) & 20.000 / 20.000\\ \hline
+Xuất thập phân & 20.000 / 20.000\\ \hline
+Đọc thập phân & 20.001 / 20.001\\ \hline
+Dư với mẫu nhỏ, độ dài bit (mỗi loại) & 20.000 / 20.000\\ \hline
+Lũy thừa mô-đun & 1.502 / 1.502\\ \hline
+\textbf{Tổng} & \textbf{257.865 / 257.865}\\
+\end{longtable}
+\endgroup
+
+Kiểm tra trực tiếp giao diện trong \texttt{bigint\_tools/check.cpp}
+đạt thêm 170/170 điều kiện: loại ngoại lệ, đầu vào sai, chuẩn hóa limb,
+truy cập bit, xuất luồng và chia khi đầu ra trùng đầu vào.
+Ca D6 cụ thể dùng tử có các limb
+$(0,0,\mathtt{80000000},\mathtt{7fffffff})$ và mẫu
+$(1,0,\mathtt{80000000})$, theo thứ tự thấp trước, các giá trị viết ở
+hệ hex; kiểm tra cả thương, dư và đẳng thức $u=qv+r$.
+Các con số trên chỉ mô tả phần số lớn, chưa xác nhận toàn bộ ứng dụng.
+
+Hiệu năng đo bằng \texttt{std::chrono::steady\_clock} trên cùng môi trường.
+Mỗi kích thước dùng 128 bộ dữ liệu tổng hợp xác định, đặt bit cao nhất
+để đủ chiều dài; mã tái lập nằm trong \texttt{bigint\_tools/benchmark.cpp}.
+Mỗi phép toán chạy làm nóng 128 lần. Nhân, chia và lấy dư đo 20.000 lần;
+lũy thừa đo 100 lần. Bảng ghi thời gian trung bình mỗi lần của một lượt đo;
+dao động do tải máy và WSL chưa được định lượng.
+
+\begingroup
+\renewcommand{\theHtable}{bigint.\arabic{table}}
+\begin{longtable}{|l|r|r|r|}
+\caption{Thời gian trung bình của các phép toán số lớn.}\label{tab:bigint-bench}\\
+\hline
+\textbf{Phép toán} & \textbf{512 bit} & \textbf{1024 bit} & \textbf{2048 bit}\\ \hline
+\endhead
+\hline
+\endlastfoot
+Nhân $n\times n$ (ns) & 172,45 & 580,59 & 2.260,00\\ \hline
+Chia $2n/n$ (ns) & 480,35 & 1.274,69 & 4.173,36\\ \hline
+Lấy dư $2n/n$ (ns) & 464,72 & 1.254,24 & 4.160,27\\ \hline
+Lũy thừa mô-đun (ms) & 0,49 & 2,86 & 20,36\\
+\end{longtable}
+\endgroup
+
+Trong dòng cuối, cơ số, số mũ và mô-đun đều đủ $n$ bit.
+Nhân trường học và chia Knuth D có chi phí tăng theo kích thước;
+lũy thừa còn tăng số vòng lặp theo số bit của mũ. Hướng cải thiện là
+nhân Karatsuba và giảm mô-đun Montgomery cho mô-đun lẻ.
+Phiên bản hiện tại chỉ hỗ trợ số không âm và không bảo đảm thời gian
+thực thi độc lập với bit bí mật.
