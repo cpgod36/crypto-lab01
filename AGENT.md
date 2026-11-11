@@ -136,8 +136,8 @@ PR #1 và nhánh `bigint` cũ của Long viết theo cấu trúc trước đây 
 `tests/` khớp với giao diện trong các tệp `.h` và **chạy được**: `cd tests && make` trên Linux/WSL.
 
 - **Bộ kiểm thử đã được kiểm chứng hai chiều.** Với một bản cài đặt tham chiếu đúng viết bằng Python, nó đạt tất cả, chạy khoảng 15 giây. Với khung hàm rỗng, nó báo sai từng hàm. Vì vậy, nếu một ca báo sai sau khi đã cài đặt thì nhiều khả năng lỗi nằm ở code, không phải ở bộ kiểm thử.
-- **Ba ca chỉ yêu cầu ném lỗi** (`sub 1 2`, `div 5 0`, `fromdec 12a`) vẫn đạt với hàm rỗng, vì hàm rỗng cũng ném lỗi. Chỉ khi có code thật thì ba ca này mới kiểm tra đúng ý nghĩa.
-- **Phần "Dau cuoi" chạy `./dh` thật**, nên chỉ đạt khi mọi phần đã cài đặt xong. Các phần "Ngau nhien", "Nguyen to" và "Diffie-Hellman" đều cần `BigInt` chạy được trước.
+- **Bốn ca chỉ yêu cầu ném lỗi** (`sub 1 2`, `div 5 0`, `fromdec 12a`, `range` với `low > high`) vẫn đạt với hàm rỗng, vì hàm rỗng cũng ném lỗi. Vì vậy, khi phần "Ngau nhien" báo `1/214` lúc `random.cpp` chưa cài đặt, ca đạt đó chính là ca `range` này. Ba ca đầu đã được kiểm tra thật từ khi `BigInt` được merge (PR #9).
+- **Phần "Dau cuoi" chạy `./dh` thật**, nên chỉ đạt khi mọi phần đã cài đặt xong. `BigInt` đã có trên `main` (PR #9, phần "So lon" đạt hết), nên các phần "Ngau nhien", "Nguyen to" và "Diffie-Hellman" giờ chạy thử được ngay khi phần tương ứng được cài đặt.
 - **Chuẩn đối chiếu:** số học so với số nguyên Python; `is_probable_prime` và `generate_safe_prime` so với `sympy.isprime`; `random_init_fixed` so với `hashlib.shake_128`. Riêng `random_bits` và `random_range` chỉ được kiểm tra miền giá trị và độ đều, không so từng giá trị, nên cách lấy byte từ PRNG là tùy người cài đặt.
 
 ## Commit
