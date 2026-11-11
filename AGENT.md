@@ -7,7 +7,7 @@ Repo này là bài Lab 01 của một nhóm 3 sinh viên, môn Nhập môn mã h
 1. **Xác định bạn đang hỗ trợ ai.** Nếu chưa biết tên thành viên, phần việc và nhánh, hãy hỏi trước khi sửa file.
 2. **Chỉ làm khi được yêu cầu rõ.** Thông tin về nhóm, mục tiêu hay kế hoạch không phải là lệnh bắt đầu viết code. Không tự mở rộng sang phần khác, và không tự viết cả chương trình.
 3. **Chỉ sửa phần của thành viên đang hỗ trợ.** Cần đổi phần của người khác, hoặc đổi giao diện dùng chung, thì báo thành viên đó để họ trao đổi với người phụ trách.
-4. **Không đụng vào `main`.** Không commit, push hay merge lên `main`. Chỉ commit và push trên nhánh của thành viên khi họ yêu cầu.
+4. **Không commit hay push thẳng lên `main`.** Chỉ commit và push trên nhánh của thành viên khi họ yêu cầu, rồi mở pull request. **Chỉ Cao (lead) merge vào `main`**, và được merge không cần review. Agent chỉ merge khi chính Cao yêu cầu; agent của Long hay Việt không merge.
 5. **Không dùng lệnh git phá hủy** (`push --force`, `reset --hard`, xóa nhánh) nếu chưa được đồng ý.
 6. **Giúp thành viên hiểu code.** Thành viên phải tự giải thích được phần của mình, nên hãy nêu lý do của các quyết định kỹ thuật không hiển nhiên.
 7. **Báo cáo đúng sự thật.** Chỉ nói "đạt" với thứ đã thực sự chạy. Số liệu trong báo cáo phải là số đo được. Không tự tạo trích dẫn hay nguồn tham khảo mà chưa xác minh.

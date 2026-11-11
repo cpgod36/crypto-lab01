@@ -71,7 +71,7 @@ Thư viện của giảng viên chỉ chạy trên Linux/macOS, vì dùng `getra
    git push
    ```
 
-5. **Tạo pull request vào `main`** khi xong một phần chạy được. Cần ít nhất một thành viên khác xem qua, sau đó Cao merge.
+5. **Tạo pull request vào `main`** khi xong một phần chạy được. **Chỉ Cao (lead) merge vào `main`**, và Cao được merge mà không cần chờ review, kể cả PR của chính mình. Review của thành viên khác được khuyến khích nhưng không bắt buộc.
 
 Không commit thẳng lên `main`. GitHub không tự chặn việc này trên repo private miễn phí, nên cả nhóm cần tự giữ quy tắc.
 
