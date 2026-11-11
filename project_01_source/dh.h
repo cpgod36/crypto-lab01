@@ -4,7 +4,7 @@
 #define LAB01_DH_H
 
 #include "bigint.h"
-#include "prng.h"
+#include "lib/fips202/prng.h"
 
 // Phan tu sinh g cua nhom con bac q (g != 1 va g^q mod p = 1).
 BigInt generate_generator(prng_ctx* ctx, const BigInt& p);

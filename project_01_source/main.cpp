@@ -1,7 +1,8 @@
 // Phu trach: Cao.
 // Chuong trinh chinh: Alice va Bob trao doi khoa Diffie-Hellman va xac minh bi mat chung.
 //
-// Bien dich: make            Chay: ./dh [--bits N] [--rounds R] [--hex] [--show-private] [--seed HEX]
+// Bien dich: make  (hoac g++ -std=c++14 -O2 *.cpp -o dh)
+// Chay:      ./dh [--bits N] [--rounds R] [--hex] [--show-private] [--seed HEX]
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
@@ -18,22 +19,37 @@
 
 namespace {
 
+const long long MIN_BITS = 512;  // de bai yeu cau p toi thieu 512 bit
+const long long MAX_BITS = 16384;
+const long long MIN_ROUNDS = 1;
+const long long MAX_ROUNDS = 256;
+const size_t MAX_SEED_BYTES = 32;
+
 struct Options {
-    size_t bits = 512;        // so bit cua p, toi thieu 512 theo de bai
-    int rounds = 40;          // so vong Miller-Rabin
-    bool hex = false;         // in so dang hex thay vi thap phan
+    size_t bits = 512;            // so bit cua p
+    int rounds = 40;              // so vong Miller-Rabin
+    bool hex = false;             // in so dang hex thay vi thap phan
     bool show_private = false;
-    std::string seed_hex;     // rong: lay seed tu he dieu hanh
+    bool fixed_seed = false;      // false: lay seed tu he dieu hanh
+    std::vector<uint8_t> seed;
 };
 
 void print_usage(const char* program) {
     std::cout << "Cách dùng: " << program << " [tùy chọn]\n"
-              << "  --bits N         Số bit của p, N >= 512 (mặc định 512)\n"
-              << "  --rounds R       Số vòng Miller-Rabin, 1 <= R <= 256 (mặc định 40)\n"
+              << "  --bits N         Số bit của p, " << MIN_BITS << " <= N <= " << MAX_BITS << " (mặc định 512)\n"
+              << "  --rounds R       Số vòng Miller-Rabin, " << MIN_ROUNDS << " <= R <= " << MAX_ROUNDS
+              << " (mặc định 40)\n"
               << "  --hex            In số ở dạng hex\n"
               << "  --show-private   In cả khóa riêng a, b (chỉ để kiểm tra)\n"
-              << "  --seed HEX       Seed cố định tối đa 32 byte, để chạy lặp lại được khi kiểm thử\n"
+              << "  --seed HEX       Seed cố định (chuỗi hex, tối đa " << MAX_SEED_BYTES
+              << " byte), để chạy lặp lại được khi kiểm thử\n"
               << "  --help           In hướng dẫn này\n";
+}
+
+int usage_error(const char* program, const std::string& message) {
+    std::cerr << "Lỗi: " << message << "\n";
+    print_usage(program);
+    return 2;
 }
 
 bool parse_number(const std::string& text, long long low, long long high, long long& out) {
@@ -46,7 +62,7 @@ bool parse_number(const std::string& text, long long low, long long high, long l
 }
 
 bool parse_seed(const std::string& text, std::vector<uint8_t>& out) {
-    if (text.empty() || text.size() % 2 != 0 || text.size() > 64) return false;
+    if (text.empty() || text.size() % 2 != 0 || text.size() > 2 * MAX_SEED_BYTES) return false;
     out.clear();
     for (size_t i = 0; i < text.size(); i += 2) {
         const std::string byte = text.substr(i, 2);
@@ -66,41 +82,48 @@ int main(int argc, char** argv) {
     Options opt;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
-        const bool has_value = i + 1 < argc;
-        long long number = 0;
         if (arg == "--help" || arg == "-h") {
             print_usage(argv[0]);
             return 0;
-        } else if (arg == "--bits" && has_value && parse_number(argv[i + 1], 512, 16384, number)) {
-            opt.bits = static_cast<size_t>(number);
-            ++i;
-        } else if (arg == "--rounds" && has_value && parse_number(argv[i + 1], 1, 256, number)) {
-            opt.rounds = static_cast<int>(number);
-            ++i;
-        } else if (arg == "--seed" && has_value) {
-            opt.seed_hex = argv[++i];
         } else if (arg == "--hex") {
             opt.hex = true;
         } else if (arg == "--show-private") {
             opt.show_private = true;
+        } else if (arg == "--bits" || arg == "--rounds" || arg == "--seed") {
+            if (i + 1 >= argc) return usage_error(argv[0], "thiếu giá trị sau " + arg);
+            const std::string value = argv[++i];
+            long long number = 0;
+            if (arg == "--bits") {
+                if (!parse_number(value, MIN_BITS, MAX_BITS, number)) {
+                    return usage_error(argv[0], "--bits cần số nguyên từ " + std::to_string(MIN_BITS) + " đến " +
+                                                    std::to_string(MAX_BITS) + ", nhận được: " + value);
+                }
+                opt.bits = static_cast<size_t>(number);
+            } else if (arg == "--rounds") {
+                if (!parse_number(value, MIN_ROUNDS, MAX_ROUNDS, number)) {
+                    return usage_error(argv[0], "--rounds cần số nguyên từ " + std::to_string(MIN_ROUNDS) + " đến " +
+                                                    std::to_string(MAX_ROUNDS) + ", nhận được: " + value);
+                }
+                opt.rounds = static_cast<int>(number);
+            } else {
+                if (!parse_seed(value, opt.seed)) {
+                    return usage_error(argv[0], "--seed cần chuỗi hex có số chữ số chẵn, tối đa " +
+                                                    std::to_string(2 * MAX_SEED_BYTES) + " chữ số (" +
+                                                    std::to_string(MAX_SEED_BYTES) + " byte), nhận được: " + value);
+                }
+                opt.fixed_seed = true;
+            }
         } else {
-            std::cerr << "Lỗi: tùy chọn không hợp lệ hoặc thiếu giá trị: " << arg << "\n";
-            print_usage(argv[0]);
-            return 2;
+            return usage_error(argv[0], "tùy chọn không hợp lệ: " + arg);
         }
     }
 
     try {
         prng_ctx ctx;
-        if (opt.seed_hex.empty()) {
-            random_init(&ctx);
+        if (opt.fixed_seed) {
+            random_init_fixed(&ctx, opt.seed.data(), opt.seed.size());
         } else {
-            std::vector<uint8_t> seed;
-            if (!parse_seed(opt.seed_hex, seed)) {
-                std::cerr << "Lỗi: --seed cần số byte chẵn chữ số hex, tối đa 64 ký tự\n";
-                return 2;
-            }
-            random_init_fixed(&ctx, seed.data(), seed.size());
+            random_init(&ctx);
         }
 
         // 1. Sinh so nguyen to an toan p va phan tu sinh g
