@@ -1,16 +1,109 @@
-% Phụ trách: Việt. Mục 2.5.2 của đề: những gì tìm hiểu được về các thuật toán kiểm tra số nguyên tố.
-% Tài liệu tham khảo thêm vào khối "Việt" trong tailieu.tex.
 \section{Kiểm tra số nguyên tố}
 \label{sec:nguyen-to}
 
 \subsection{Các thuật toán kiểm tra số nguyên tố}
 
-[Ví dụ: chia thử, Fermat và số Carmichael, Miller-Rabin; có thể so sánh thêm các thuật toán khác. Nêu ý tưởng, xác suất sai, độ phức tạp.]
+\paragraph{Chia thử.}
+Số $n$ là hợp số khi và chỉ khi nó có ước nguyên tố không vượt quá $\sqrt n$. Chia thử cho mọi số nguyên tố đến $\sqrt n$ cho kết quả chính xác nhưng tốn $O(\sqrt n)$ phép chia, tức khoảng $2^{256}$ phép chia với $n$ có 512 bit, nên không khả thi với số lớn. Tuy vậy, chia thử cho các số nguyên tố nhỏ loại bỏ rất nhanh phần lớn hợp số, nên thường được dùng làm bước lọc trước các phép kiểm tra tốn kém hơn.
+
+\paragraph{Kiểm tra Fermat.}
+Theo định lý Fermat nhỏ, nếu $n$ nguyên tố thì $a^{n-1} \equiv 1 \pmod n$ với mọi $a$ nguyên tố cùng nhau với $n$. Nếu tìm được $a$ vi phạm đẳng thức này thì $n$ chắc chắn là hợp số. Chiều ngược lại không đúng: tồn tại các hợp số Carmichael, nhỏ nhất là $561 = 3 \cdot 11 \cdot 17$, thỏa đẳng thức với mọi cơ số nguyên tố cùng nhau với chúng~\cite{menezes1996}. Vì vậy kiểm tra Fermat không đủ để dùng trong mật mã.
+
+\paragraph{Kiểm tra Miller--Rabin.}
+Viết $n - 1 = 2^s d$ với $d$ lẻ. Nếu $n$ là số nguyên tố lẻ thì với mọi $a \in [2, n-2]$, dãy $a^d, a^{2d}, \ldots, a^{2^s d} \pmod n$ hoặc bắt đầu bằng $1$, hoặc chứa $n - 1$. Lý do là trong trường $\mathbb{Z}_n$, phương trình $x^2 = 1$ chỉ có hai nghiệm $\pm 1$. Cơ số $a$ vi phạm điều kiện này là một \emph{nhân chứng} chứng minh $n$ là hợp số. Miller~\cite{miller1976} chứng minh rằng nếu giả thuyết Riemann mở rộng đúng thì chỉ cần thử các cơ số $a = O((\log n)^2)$. Rabin~\cite{rabin1980} chuyển phép thử thành thuật toán xác suất: với mọi hợp số lẻ $n$, số cơ số không phải nhân chứng không vượt quá $1/4$ số cơ số có thể~\cite{rabin1980,monier1980}. Do đó với $k$ cơ số chọn ngẫu nhiên độc lập, xác suất một hợp số vượt qua cả $k$ vòng không quá $4^{-k}$. Với số được chọn ngẫu nhiên, như khi sinh số nguyên tố, xác suất sai thực tế còn nhỏ hơn nhiều so với cận này~\cite{damgard1993}. Mỗi vòng tốn một phép lũy thừa mô-đun, tức $O(\log n)$ phép nhân mô-đun.
+
+\paragraph{Các thuật toán khác.}
+Kiểm tra Solovay--Strassen dựa trên ký hiệu Jacobi, có xác suất sai mỗi vòng không quá $1/2$, nên kém hiệu quả hơn Miller--Rabin~\cite{menezes1996}. Thuật toán AKS~\cite{aks2004} là thuật toán tất định đầu tiên chạy trong thời gian đa thức mà không dựa vào giả thuyết chưa chứng minh, nhưng chậm hơn Miller--Rabin nhiều bậc, nên ít được dùng trong thực tế.
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.2\linewidth}|>{\raggedright\arraybackslash}p{0.17\linewidth}|>{\raggedright\arraybackslash}p{0.25\linewidth}|>{\raggedright\arraybackslash}p{0.25\linewidth}|}
+\caption{So sánh các thuật toán kiểm tra số nguyên tố.}\label{tab:primality} \\
+\hline
+\textbf{Thuật toán} & \textbf{Loại} & \textbf{Sai số} & \textbf{Chi phí} \\ \hline
+\endfirsthead
+\hline
+\textbf{Thuật toán} & \textbf{Loại} & \textbf{Sai số} & \textbf{Chi phí} \\ \hline
+\endhead
+\hline
+\endlastfoot
+Chia thử & Tất định & Không & $O(\sqrt n)$ phép chia \\ \hline
+Fermat & Xác suất & Sai với số Carmichael & 1 lũy thừa mô-đun mỗi cơ số \\ \hline
+Solovay--Strassen & Xác suất & $\leq 2^{-k}$ với $k$ vòng & 1 lũy thừa mô-đun mỗi vòng \\ \hline
+Miller--Rabin & Xác suất & $\leq 4^{-k}$ với $k$ vòng & 1 lũy thừa mô-đun mỗi vòng \\ \hline
+AKS & Tất định & Không & Đa thức theo $\log n$, nhưng lớn \\
+\end{longtable}
+}
+
+\subsection{Cài đặt kiểm tra nguyên tố}
+
+Hàm \texttt{is\_probable\_prime} trong \texttt{prime.cpp} kết hợp chia thử với Miller--Rabin:
+\begin{enumerate}
+\item Nếu $n$ có không quá 32 bit, chia thử cho mọi số lẻ đến $\sqrt n$ (tối đa khoảng 32.768 phép chia) và trả kết quả chính xác.
+\item Ngược lại, loại $n$ chẵn, rồi chia thử cho 1.228 số nguyên tố lẻ không vượt quá 10.000, dùng \texttt{mod\_small} của \texttt{BigInt}.
+\item Chạy $k$ vòng Miller--Rabin, mỗi vòng chọn cơ số ngẫu nhiên phân phối đều trong $[2, n-2]$ bằng bộ sinh ở Mục~\ref{sec:ngau-nhien}. Mặc định $k = 40$, ứng với xác suất sai không quá $4^{-40} = 2^{-80}$; giá trị $k < 1$ bị từ chối vì khi đó không có vòng kiểm tra nào được thực hiện.
+\end{enumerate}
+Cơ số được chọn ngẫu nhiên thay vì cố định, để cận $4^{-k}$ đúng với mọi $n$, kể cả các hợp số được dựng riêng để vượt qua một tập cơ số cố định.
 
 \subsection{Sinh số nguyên tố an toàn}
 
-[Định nghĩa số nguyên tố an toàn và lý do dùng trong Diffie-Hellman; cách nhóm sinh $p = 2q + 1$: chọn ứng viên, sàng số nguyên tố nhỏ, kiểm tra Miller-Rabin trên cả $q$ và $p$; số vòng kiểm tra.]
+Số nguyên tố $p$ là \emph{an toàn} nếu $q = (p-1)/2$ cũng là số nguyên tố; khi đó $q$ được gọi là số nguyên tố Sophie Germain. Như đã phân tích ở Mục~\ref{sec:diffie-hellman}, cấu trúc này bảo đảm bậc nhóm $p - 1 = 2q$ có thừa số nguyên tố lớn và nhóm con bậc nguyên tố $q$ có kích thước gần bằng cả nhóm.
+
+\paragraph{Mật độ.}
+Chưa có chứng minh rằng có vô hạn số nguyên tố Sophie Germain. Theo giả thuyết Hardy--Littlewood~\cite{hardy1923}, xác suất một số lẻ $q$ ngẫu nhiên cỡ $x$ thỏa cả $q$ và $2q + 1$ đều nguyên tố xấp xỉ $4C_2 / (\ln q \cdot \ln(2q+1))$, với $C_2 \approx 0{,}6602$ là hằng số số nguyên tố sinh đôi. Từ đó, số ứng viên $q$ lẻ cần thử trung bình là khoảng 47.600 với $p$ 512 bit, 190.600 với 1024 bit và 762.800 với 2048 bit. Con số này cho thấy cần lọc ứng viên thật rẻ trước khi chạy Miller--Rabin.
+
+\paragraph{Thuật toán.}
+Hàm \texttt{generate\_safe\_prime} lặp lại các bước sau cho đến khi tìm được $p$:
+\begin{enumerate}
+\item Chọn $q$ ngẫu nhiên có đúng \texttt{bitsize}$\,-\,1$ bit: đặt bit cao nhất bằng 1 để $p = 2q+1$ có đúng \texttt{bitsize} bit, đặt bit thấp nhất bằng 1 để $q$ lẻ.
+\item Sàng bằng 1.228 số nguyên tố lẻ $r \leq 10.000$: loại $q$ nếu $r \mid q$ hoặc $r \mid 2q + 1$. Điều kiện thứ hai tương đương $2(q \bmod r) + 1 \equiv 0 \pmod r$, nên mỗi $r$ chỉ cần một phép \texttt{mod\_small} trên $q$, không cần tính $p$.
+\item Chạy một vòng Miller--Rabin trên $q$ rồi trên $p$ để loại nhanh phần lớn ứng viên còn lại.
+\item Chạy đủ $k$ vòng Miller--Rabin trên cả $q$ và $p$; nếu cả hai đạt thì trả về $p$.
+\end{enumerate}
+Mỗi ứng viên được chọn lại ngẫu nhiên từ đầu, độc lập với các lần thử trước, và mọi bước lọc đều tất định theo $q$. Vì vậy, nếu bỏ qua xác suất sai của Miller--Rabin, mọi số nguyên tố an toàn có đúng \texttt{bitsize} bit đều có cùng xác suất được chọn.
+
+\paragraph{Hiệu quả của bước sàng.}
+Với $q$ ngẫu nhiên, mỗi số nguyên tố lẻ $r$ loại $q$ với xác suất $2/r$, ứng với hai lớp đồng dư $q \equiv 0$ và $q \equiv (r-1)/2 \pmod r$. Nếu coi các $r$ độc lập, tỉ lệ ứng viên sống sót là
+\[
+\prod_{\substack{3 \leq r \leq 10.000\\ r \text{ nguyên tố}}} \left(1 - \frac{2}{r}\right) \approx 0{,}979\%.
+\]
+Thực nghiệm khớp với ước lượng này: trên 200.000 ứng viên ngẫu nhiên cho $p$ 512 bit, 1.965 ứng viên sống sót (0,983\%); trên 100.000 ứng viên cho $p$ 1024 bit, 959 ứng viên sống sót (0,959\%). Như vậy, bước sàng loại khoảng 99\% ứng viên chỉ bằng các phép chia số lớn cho số nhỏ, và với $p$ 512 bit chỉ khoảng 466 ứng viên trên 47.600 cần đến Miller--Rabin.
 
 \subsection{Kết quả thực nghiệm}
 
-[Thời gian sinh số nguyên tố an toàn theo số bit, số ứng viên và tác dụng của bước sàng; ghi rõ môi trường đo.]
+\paragraph{Tính đúng đắn.}
+Kết quả của \texttt{is\_probable\_prime} được đối chiếu với hàm \texttt{isprime} của thư viện SymPy trên 619 số. Tập kiểm tra gồm:
+\begin{itemize}
+\item 600 số lẻ ngẫu nhiên từ 8 đến 256 bit;
+\item các số nhỏ từ 0 đến 5;
+\item các số Carmichael 561, 1105, 1729, 41041, 825265 và 321197185;
+\item hai số Carmichael đồng thời là số giả nguyên tố mạnh với nhiều cơ số nhỏ: 3215031751 (với các cơ số 2, 3, 5, 7) và 3825123056546413051 (với mọi cơ số nguyên tố đến 31);
+\item số 318665857834031151167461, không phải số Carmichael nhưng là số giả nguyên tố mạnh với mọi cơ số nguyên tố đến 37;
+\item số nguyên tố Mersenne $2^{521} - 1$, hợp số $2^{523} - 1$, và số nguyên tố an toàn 1024 bit của nhóm Oakley 2 (RFC~2409) cùng $(p-1)/2$ của nó.
+\end{itemize}
+Kết quả khớp hoàn toàn (619/619). Các số giả nguyên tố mạnh ở trên sẽ vượt qua Miller--Rabin nếu dùng một tập cơ số nhỏ cố định, nhưng bị phát hiện nhờ cơ số được chọn ngẫu nhiên. Với \texttt{generate\_safe\_prime}, 9 lần sinh ở 64, 128 và 256 bit, cùng 4 lần chạy chương trình hoàn chỉnh ở 512 và 1024 bit (Mục~\ref{sec:chuong-trinh}), đều cho $p$ đúng số bit, và SymPy xác nhận cả $p$ lẫn $(p-1)/2$ là số nguyên tố.
+
+\paragraph{Thời gian.}
+Bảng~\ref{tab:safe-prime-time} ghi thời gian sinh số nguyên tố an toàn của chương trình hoàn chỉnh, mỗi lần chạy dùng seed mới từ hệ điều hành, trên môi trường mô tả ở Mục~\ref{sec:so-lon}. Cột cuối là thời gian một vòng Miller--Rabin trên số nguyên tố an toàn cùng kích thước, trung bình trên 200 lần.
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|r|r|r|r|r|r|r|}
+\caption{Thời gian sinh số nguyên tố an toàn (giây) và thời gian một vòng Miller--Rabin.}\label{tab:safe-prime-time} \\
+\hline
+\textbf{Số bit} & \textbf{\makecell{Số lần\\ chạy}} & \textbf{\makecell{Trung\\ bình}} & \textbf{\makecell{Trung\\ vị}} & \textbf{\makecell{Nhỏ\\ nhất}} & \textbf{\makecell{Lớn\\ nhất}} & \textbf{\makecell{1 vòng\\ M--R (ms)}} \\ \hline
+\endfirsthead
+\hline
+\textbf{Số bit} & \textbf{\makecell{Số lần\\ chạy}} & \textbf{\makecell{Trung\\ bình}} & \textbf{\makecell{Trung\\ vị}} & \textbf{\makecell{Nhỏ\\ nhất}} & \textbf{\makecell{Lớn\\ nhất}} & \textbf{\makecell{1 vòng\\ M--R (ms)}} \\ \hline
+\endhead
+\hline
+\endlastfoot
+512 & 30 & 0,250 & 0,186 & 0,033 & 0,873 & 0,38 \\ \hline
+1024 & 10 & 4,68 & 2,33 & 0,22 & 13,95 & 2,28 \\ \hline
+2048 & 4 & 79,5 & 87,1 & 9,4 & 134,4 & 15,27 \\
+\end{longtable}
+}
+
+Có hai nhận xét về bảng này:
+\begin{itemize}
+\item \textbf{Thời gian dao động rất mạnh giữa các lần chạy.} Số ứng viên phải thử trước khi gặp một số nguyên tố an toàn tuân theo phân phối hình học, nên độ lệch chuẩn xấp xỉ bằng giá trị trung bình, và trung vị nhỏ hơn trung bình. Ở 2048 bit, bốn lần chạy dao động từ 9 đến 134 giây; với số lần chạy ít như vậy, giá trị trung bình chỉ mang tính tham khảo.
+\item \textbf{Thời gian trung bình phù hợp với mô hình ước lượng.} Nếu coi chi phí chủ yếu đến từ ít nhất một vòng Miller--Rabin cho mỗi ứng viên vượt qua bước sàng, thời gian dự kiến xấp xỉ bằng số ứng viên qua sàng nhân với thời gian một vòng, tức khoảng $466 \times 0{,}38 \text{ ms} \approx 0{,}18$ giây ở 512 bit, $1.866 \times 2{,}28 \text{ ms} \approx 4{,}3$ giây ở 1024 bit, và $7.467 \times 15{,}3 \text{ ms} \approx 114$ giây ở 2048 bit. Các giá trị đo được (0,25; 4,7 và 79 giây) có cùng bậc độ lớn. Khi số bit tăng gấp đôi, thời gian tăng khoảng 16 đến 20 lần: số ứng viên tăng khoảng 4 lần theo $(\ln p)^2$, và chi phí mỗi vòng Miller--Rabin tăng khoảng 6 đến 7 lần.
+\end{itemize}

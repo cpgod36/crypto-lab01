@@ -1,18 +1,73 @@
 % vntex đặt lại \refname ở đầu tài liệu, nên phải khai báo tại đây thay vì trong main.tex
 \renewcommand{\refname}{Tài liệu tham khảo}
 \addcontentsline{toc}{section}{Tài liệu tham khảo}
-% Mỗi người thêm tài liệu vào khối của mình để tránh xung đột khi merge.
-% Đặt khóa theo dạng <họ tác giả><năm>, chỉ đưa vào tài liệu thực sự đã đọc và có trích dẫn \cite{...}.
+% Chỉ đưa vào tài liệu có thật, có trích dẫn \cite{...} trong báo cáo.
 \begin{thebibliography}{99}
 
-% ----- Chung: tài liệu đề bài dẫn -----
+\bibitem{diffie1976}
+W. Diffie, M. E. Hellman. New directions in cryptography. \emph{IEEE Transactions on Information Theory}, 22(6):644--654, 1976.
+
+\bibitem{pohlig1978}
+S. C. Pohlig, M. E. Hellman. An improved algorithm for computing logarithms over GF($p$) and its cryptographic significance. \emph{IEEE Transactions on Information Theory}, 24(1):106--110, 1978.
+
+\bibitem{menezes1996}
+A. J. Menezes, P. C. van Oorschot, S. A. Vanstone. \emph{Handbook of Applied Cryptography}. CRC Press, 1996.
+
+\bibitem{knuth1997}
+D. E. Knuth. \emph{The Art of Computer Programming, Volume 2: Seminumerical Algorithms}, 3rd edition. Addison-Wesley, 1997.
+
 \bibitem{galbraith-ch20}
 S. D. Galbraith. \emph{Mathematics of Public Key Cryptography}, Chương 20. \url{https://www.math.auckland.ac.nz/~sgal018/crypto-book/ch20.pdf}
 
-% ----- Long -----
+\bibitem{miller1976}
+G. L. Miller. Riemann's hypothesis and tests for primality. \emph{Journal of Computer and System Sciences}, 13(3):300--317, 1976.
 
-% ----- Việt -----
+\bibitem{rabin1980}
+M. O. Rabin. Probabilistic algorithm for testing primality. \emph{Journal of Number Theory}, 12(1):128--138, 1980.
 
-% ----- Cao -----
+\bibitem{monier1980}
+L. Monier. Evaluation and comparison of two efficient probabilistic primality testing algorithms. \emph{Theoretical Computer Science}, 12(1):97--108, 1980.
+
+\bibitem{damgard1993}
+I. Damgård, P. Landrock, C. Pomerance. Average case error estimates for the strong probable prime test. \emph{Mathematics of Computation}, 61(203):177--194, 1993.
+
+\bibitem{aks2004}
+M. Agrawal, N. Kayal, N. Saxena. PRIMES is in P. \emph{Annals of Mathematics}, 160(2):781--793, 2004.
+
+\bibitem{hardy1923}
+G. H. Hardy, J. E. Littlewood. Some problems of `Partitio numerorum'; III: On the expression of a number as a sum of primes. \emph{Acta Mathematica}, 44:1--70, 1923.
+
+\bibitem{fips202}
+National Institute of Standards and Technology. \emph{FIPS PUB 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions}, 2015.
+
+\bibitem{sp80090a}
+E. Barker, J. Kelsey. \emph{NIST SP 800-90A Rev.~1: Recommendation for Random Number Generation Using Deterministic Random Bit Generators}. NIST, 2015.
+
+\bibitem{sp80022}
+A. Rukhin et al. \emph{NIST SP 800-22 Rev.~1a: A Statistical Test Suite for Random and Pseudorandom Number Generators for Cryptographic Applications}. NIST, 2010.
+
+\bibitem{bertoni2010}
+G. Bertoni, J. Daemen, M. Peeters, G. Van Assche. Sponge-based pseudo-random number generators. In \emph{Cryptographic Hardware and Embedded Systems -- CHES 2010}, LNCS 6225. Springer, 2010.
+
+\bibitem{gazi2016}
+P. Gaži, S. Tessaro. Provably robust sponge-based PRNGs and KDFs. In \emph{Advances in Cryptology -- EUROCRYPT 2016}. Springer, 2016.
+
+\bibitem{getrandom}
+The Linux man-pages project. \emph{getrandom(2) -- obtain a series of random bytes}. \url{https://man7.org/linux/man-pages/man2/getrandom.2.html}
+
+\bibitem{debian2008}
+Debian Security Advisory DSA-1571-1. \emph{openssl -- predictable random number generator} (CVE-2008-0166), 2008. \url{https://www.debian.org/security/2008/dsa-1571}
+
+\bibitem{heninger2012}
+N. Heninger, Z. Durumeric, E. Wustrow, J. A. Halderman. Mining your Ps and Qs: Detection of widespread weak keys in network devices. In \emph{Proceedings of the 21st USENIX Security Symposium}, 2012.
+
+\bibitem{rfc8446}
+E. Rescorla. \emph{RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3}. IETF, 2018.
+
+\bibitem{rfc7919}
+D. Gillmor. \emph{RFC 7919: Negotiated Finite Field Diffie-Hellman Ephemeral Parameters for Transport Layer Security (TLS)}. IETF, 2016.
+
+\bibitem{logjam2015}
+D. Adrian et al. Imperfect forward secrecy: How Diffie-Hellman fails in practice. In \emph{Proceedings of the 22nd ACM Conference on Computer and Communications Security (CCS)}, 2015.
 
 \end{thebibliography}

@@ -1,15 +1,47 @@
-% Phụ trách: Cao. Mục 2.5.6 của đề: phân tích ưu, nhược điểm của chương trình và cách cải thiện.
+\clearpage
 \section{Tự đánh giá}
 \label{sec:tu-danh-gia}
 
 \subsection{Mức độ đáp ứng yêu cầu}
 
-[Đối chiếu từng yêu cầu của đề với kết quả, kèm minh chứng.]
+{\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.45\linewidth}|>{\raggedright\arraybackslash}p{0.17\linewidth}|}
+\caption{Đối chiếu yêu cầu của đề với kết quả.}\label{tab:yeu-cau} \\
+\hline
+\textbf{Yêu cầu} & \textbf{Cách đáp ứng} & \textbf{Minh chứng} \\ \hline
+\endfirsthead
+\hline
+\textbf{Yêu cầu} & \textbf{Cách đáp ứng} & \textbf{Minh chứng} \\ \hline
+\endhead
+\hline
+\endlastfoot
+Lũy thừa mô-đun hiệu quả & Bình phương và nhân, $O(Ln^2)$; 0,37 ms với cơ số, mũ và mô-đun 512 bit & Mục~\ref{sec:so-lon} \\ \hline
+Sinh số nguyên tố an toàn, không dùng thư viện hỗ trợ & Tự cài đặt số lớn, sàng và Miller--Rabin; $p$ và $(p-1)/2$ được SymPy xác nhận nguyên tố & Mục~\ref{sec:nguyen-to} \\ \hline
+Khóa riêng ngẫu nhiên trong $[2, p-2]$ & Lấy mẫu loại bỏ trên bộ sinh SHAKE128, seed từ \texttt{getrandom}; kiểm định độ đều & Mục~\ref{sec:ngau-nhien} \\ \hline
+$p$ tối thiểu 512 bit, đổi được số bit & Tham số \texttt{-{}-bits} từ 512 đến 4096 & Mục~\ref{sec:chuong-trinh} \\ \hline
+Trao đổi khóa và xác minh bí mật chung & Luồng Alice--Bob đầy đủ, kiểm tra giá trị công khai, in kết quả xác minh & Mục~\ref{sec:diffie-hellman}, \ref{sec:chuong-trinh} \\ \hline
+C/C++ phiên bản C++14 trở xuống & Biên dịch với \texttt{-std=c++14}, không cảnh báo với g++ và clang & Mục~\ref{sec:chuong-trinh} \\ \hline
+Báo cáo về số ngẫu nhiên (điểm cộng) & Trình bày lý thuyết, phân tích bộ sinh được dùng và kiểm định thống kê & Mục~\ref{sec:ngau-nhien} \\
+\end{longtable}
+}
 
 \subsection{Ưu điểm}
 
-[Ưu điểm chính, có số liệu.]
+\begin{itemize}
+\item \textbf{Tính đúng đắn được kiểm chứng độc lập.} Kết quả của chương trình được đối chiếu với các cài đặt chuẩn bên ngoài: số học với số nguyên Python (257.865 ca), kiểm tra nguyên tố với SymPy (619 ca), bộ sinh với SHAKE128 của \texttt{hashlib} (200 seed). Toàn bộ bộ kiểm thử cũng đạt khi biên dịch kèm AddressSanitizer và UndefinedBehaviorSanitizer, tức không phát hiện truy cập bộ nhớ sai hay hành vi không xác định.
+\item \textbf{Lựa chọn tham số an toàn.} Phần tử sinh có bậc nguyên tố $q$ nên không làm lộ bit của khóa riêng; giá trị công khai nhận được được kiểm tra trước khi dùng; khóa riêng được lấy mẫu đều thay vì dùng phép lấy dư; seed lấy từ \texttt{getrandom} và được xóa sau khi dùng.
+\item \textbf{Dễ biên dịch và khả chuyển trong môi trường Linux.} Chỉ dùng thư viện chuẩn C++14 và thư viện được cung cấp; biên dịch được cả bằng \texttt{make} lẫn một lệnh \texttt{g++} duy nhất, không có cảnh báo với g++ và clang.
+\item \textbf{Hiệu năng đủ dùng ở kích thước yêu cầu.} Với $p$ 512 bit, bước tốn thời gian nhất là sinh số nguyên tố an toàn, mất trung bình 0,25 giây qua 30 lần chạy (Mục~\ref{sec:nguyen-to}).
+\item \textbf{Tái lập được.} Tùy chọn \texttt{-{}-seed} cho kết quả giống hệt nhau giữa các lần chạy, thuận tiện cho kiểm thử và chấm bài.
+\end{itemize}
 
 \subsection{Hạn chế và hướng cải thiện}
 
-[Hạn chế còn lại và cách cải thiện cụ thể.]
+\begin{itemize}
+\item \textbf{Chậm ở kích thước lớn.} Sinh số nguyên tố an toàn 2048 bit mất trung bình khoảng 80 giây, có lần đến hơn 2 phút (Bảng~\ref{tab:safe-prime-time}); trong khi đó, các thư viện mật mã thực tế thường dùng các nhóm cố định như của RFC~7919 thay vì sinh tham số mới. Có ba hướng cải thiện. Thứ nhất, nhân Montgomery giúp loại phép chia khỏi mỗi bước nhân mô-đun. Thứ hai, sàng theo cửa sổ: chọn một điểm bắt đầu ngẫu nhiên rồi sàng một lần cho cả dãy $q, q+2, q+4, \ldots$, thay vì chia lại cho 1.228 số nguyên tố ở mỗi ứng viên. Thứ ba, với kích thước lớn hơn nữa, nhân Karatsuba giảm độ phức tạp phép nhân từ $O(n^2)$ xuống $O(n^{1{,}585})$.
+\item \textbf{Chưa chống tấn công kênh kề.} Thời gian thực thi của lũy thừa mô-đun phụ thuộc vào các bit của số mũ, tức khóa riêng: mỗi bit 1 tốn thêm một phép nhân. Với kẻ tấn công đo được thời gian, đây là nguồn rò rỉ. Cách khắc phục là dùng thuật toán có số phép toán cố định, như thang Montgomery (Montgomery ladder), kết hợp với các phép toán số lớn không rẽ nhánh theo dữ liệu bí mật.
+\item \textbf{Khóa riêng chưa được xóa khỏi bộ nhớ.} Seed được xóa sau khi dùng, nhưng khóa riêng $a$, $b$, bí mật chung và trạng thái bộ sinh vẫn nằm trong bộ nhớ đến khi chương trình kết thúc. Có thể bổ sung hàm hủy xóa dữ liệu cho \texttt{BigInt} khi dùng cho giá trị bí mật.
+\item \textbf{Bộ sinh không nạp lại entropy và không chống truy ngược,} như đã phân tích ở Mục~\ref{sec:ngau-nhien}. Có thể bổ sung bước ``quên'' hoặc reseed định kỳ từ \texttt{getrandom}.
+\item \textbf{Chỉ chạy trên Linux.} Thư viện sinh số ngẫu nhiên dùng \texttt{getrandom} qua \texttt{<sys/random.h>}, không có trên Windows. Có thể tách phần lấy seed thành một hàm riêng có cài đặt cho từng hệ điều hành.
+\item \textbf{Phạm vi bài toán.} Kích thước 512 bit chỉ phù hợp cho học tập (Mục~\ref{sec:diffie-hellman}). Chương trình cũng chỉ minh họa trao đổi khóa trong một tiến trình, không có xác thực các bên, nên không chống được tấn công người đứng giữa nếu dùng qua mạng.
+\end{itemize}

@@ -1,12 +1,75 @@
-% Phụ trách: Cao. Mục 2.5.4 của đề: tìm hiểu và trình bày một ứng dụng thực tế của giao thức.
-% Tài liệu tham khảo thêm vào khối "Cao" trong tailieu.tex.
-\section{Trao đổi khóa Diffie-Hellman}
+\section{Trao đổi khóa Diffie--Hellman}
 \label{sec:diffie-hellman}
 
 \subsection{Giao thức}
 
-[Các bước của giao thức, cơ sở an toàn, cách chương trình chọn phần tử sinh $g$ và khóa riêng.]
+Giao thức Diffie--Hellman~\cite{diffie1976} cho phép hai bên chưa có bí mật chung thiết lập một khóa chung qua kênh công khai. Trong bài này, hai bên (Alice và Bob) dùng chung các tham số công khai $(p, g)$, với $p = 2q + 1$ là số nguyên tố an toàn ($q$ cũng là số nguyên tố) và $g$ là phần tử sinh của nhóm con bậc $q$ trong $\mathbb{Z}_p^*$. Giao thức gồm các bước trong Sơ đồ~\ref{sd:dh}:
 
-\subsection{Ứng dụng thực tế}
+\begin{enumerate}
+\item Alice chọn ngẫu nhiên khóa riêng $a \in [2, p-2]$ và gửi $A = g^a \bmod p$.
+\item Bob chọn ngẫu nhiên khóa riêng $b \in [2, p-2]$ và gửi $B = g^b \bmod p$.
+\item Mỗi bên kiểm tra giá trị công khai nhận được (Mục~\ref{sec:dh-kiem-tra}), rồi Alice tính $s = B^a \bmod p$, Bob tính $s = A^b \bmod p$.
+\end{enumerate}
 
-[Một ứng dụng cụ thể, ví dụ TLS 1.3: Diffie-Hellman nằm ở bước nào, vì sao cần, cách chống tấn công người đứng giữa.]
+Hai bên thu được cùng một giá trị vì $B^a = g^{ab} = A^b \pmod p$.
+
+\begin{sodo}[H]
+\centering
+\caption{Trao đổi khóa Diffie--Hellman giữa Alice và Bob.}
+\label{sd:dh}
+\begin{tikzpicture}[
+    node distance=4mm and 10mm,
+    box/.style={draw=blue!50!black, fill=blue!3, rounded corners=2pt, align=center, font=\small\linespread{1}\selectfont, text width=4.4cm, inner sep=4pt},
+    arr/.style={-{Stealth}, thick, blue!50!black},
+    lbl/.style={font=\small, fill=white, inner sep=1pt}]
+  \node[box] (a1) {\textbf{Alice}\\ chọn $a \in [2, p-2]$\\ $A = g^a \bmod p$};
+  \node[box, right=3.6cm of a1] (b1) {\textbf{Bob}\\ chọn $b \in [2, p-2]$\\ $B = g^b \bmod p$};
+  \node[box, below=14mm of a1] (a2) {kiểm tra $B$\\ $s = B^a \bmod p$};
+  \node[box, below=14mm of b1] (b2) {kiểm tra $A$\\ $s = A^b \bmod p$};
+  \draw[arr] ([yshift=3mm]a1.south east) -- node[lbl, above] {$A$} ([yshift=3mm]b1.south west);
+  \draw[arr] ([yshift=-3mm]b1.south west) -- node[lbl, below] {$B$} ([yshift=-3mm]a1.south east);
+  \draw[arr] (a1) -- (a2);
+  \draw[arr] (b1) -- (b2);
+  \node[font=\small, below=2mm of $(a2.south)!0.5!(b2.south)$] {Tham số công khai chung: $p = 2q + 1$, $g$ có bậc $q$};
+\end{tikzpicture}
+\end{sodo}
+
+\paragraph{Cơ sở an toàn.}
+Kẻ nghe lén biết $p$, $g$, $A$, $B$. Tìm $a$ từ $A$ là bài toán logarit rời rạc; tính $g^{ab}$ từ $g^a$ và $g^b$ là bài toán Diffie--Hellman tính toán (CDH). Hiện chưa có thuật toán thời gian đa thức cho các bài toán này trong nhóm con bậc nguyên tố lớn~\cite{menezes1996}. Thuật toán Pohlig--Hellman~\cite{pohlig1978} đưa logarit rời rạc về các nhóm con ứng với từng thừa số nguyên tố của bậc nhóm, nên bậc nhóm phải có thừa số nguyên tố lớn. Số nguyên tố an toàn bảo đảm điều này: $p - 1 = 2q$ chỉ có hai thừa số nguyên tố, $2$ và $q$.
+
+\subsection{Chọn phần tử sinh}
+\label{sec:dh-phan-tu-sinh}
+
+Vì $|\mathbb{Z}_p^*| = p - 1 = 2q$, mọi phần tử của $\mathbb{Z}_p^*$ có bậc thuộc $\{1, 2, q, 2q\}$. Chương trình chọn $h$ ngẫu nhiên trong $[2, p-2]$ rồi đặt $g = h^2 \bmod p$. Phần tử $g$ này luôn có bậc đúng bằng $q$:
+\begin{itemize}
+\item Theo định lý Fermat nhỏ, $g^q = h^{2q} = h^{p-1} \equiv 1 \pmod p$, nên bậc của $g$ chia hết $q$.
+\item Phương trình $x^2 \equiv 1 \pmod p$ chỉ có hai nghiệm $x \equiv \pm 1$. Do $h \notin \{1, p-1\}$, ta có $g = h^2 \neq 1$.
+\item Vì $q$ nguyên tố và bậc của $g$ khác 1, bậc của $g$ bằng $q$.
+\end{itemize}
+Phép chọn này phân phối đều trên các thặng dư bậc hai khác 1, vì mỗi thặng dư bậc hai có đúng hai căn bậc hai $\pm h$. Chương trình vẫn kiểm tra lại $g \neq 1$ và $g^q \bmod p = 1$, và báo lỗi nếu sau một số lần thử không tìm được $g$, để phát hiện trường hợp $p$ không phải số nguyên tố an toàn.
+
+Chương trình mẫu của đề dùng $g = 2$. Khi $p \equiv 3 \pmod 8$, số 2 không phải thặng dư bậc hai, nên có bậc $2q$. Khi đó $A = 2^a$ là thặng dư bậc hai khi và chỉ khi $a$ chẵn, và ai cũng kiểm tra được điều này bằng ký hiệu Legendre $\left(\frac{A}{p}\right) = A^{q} \bmod p$. Như vậy giá trị công khai làm lộ bit thấp nhất của khóa riêng. Dùng $g$ có bậc $q$ loại bỏ rò rỉ này, vì mọi lũy thừa của $g$ đều là thặng dư bậc hai.
+
+\subsection{Kiểm tra giá trị công khai}
+\label{sec:dh-kiem-tra}
+
+Trước khi tính bí mật chung, mỗi bên kiểm tra giá trị $Y$ nhận được thỏa $2 \leq Y \leq p - 2$ và $Y^q \bmod p = 1$. Điều kiện thứ nhất loại các giá trị $0$, $1$ và $p - 1$; nếu chấp nhận chúng, bí mật chung bị ép vào tập $\{1\}$ hoặc $\{1, p - 1\}$ và kẻ tấn công đoán được. Điều kiện thứ hai bảo đảm $Y$ thuộc nhóm con bậc $q$, nên bí mật chung không bị ép vào nhóm con bậc 2.
+
+Các kiểm tra trên không chống được tấn công người đứng giữa: kẻ tấn công có thể thay $A$, $B$ bằng giá trị của mình và thiết lập hai khóa riêng biệt với từng bên. Diffie--Hellman nguyên bản không xác thực các bên, nên trong thực tế luôn được kết hợp với một cơ chế xác thực như chữ ký số hoặc chứng chỉ, như ở ứng dụng dưới đây.
+
+\subsection{Ứng dụng thực tế: TLS 1.3}
+
+TLS 1.3~\cite{rfc8446} là giao thức bảo mật kết nối dùng trong HTTPS. TLS 1.3 loại bỏ cơ chế trao đổi khóa bằng RSA tĩnh của các phiên bản trước và chỉ giữ ba chế độ trao đổi khóa: Diffie--Hellman tạm thời (DHE trên trường hữu hạn hoặc ECDHE trên đường cong elliptic), khóa chia sẻ trước (PSK) kết hợp với (EC)DHE, và PSK thuần. Bắt tay đầy đủ, tức khi hai bên chưa có khóa chia sẻ trước, luôn dùng (EC)DHE và diễn ra như sau:
+
+\begin{enumerate}
+\item Máy khách gửi \texttt{ClientHello}, trong đó phần mở rộng \texttt{key\_share} chứa giá trị công khai $g^a$ cho một hoặc vài nhóm mà máy khách hỗ trợ.
+\item Máy chủ chọn một nhóm, sinh $b$ tạm thời và gửi $g^b$ trong \texttt{key\_share} của \texttt{ServerHello}.
+\item Hai bên tính bí mật chung $g^{ab}$ và đưa vào lịch trình khóa dựa trên HKDF để sinh các khóa mã hóa lưu lượng.
+\item Máy chủ gửi chứng chỉ và thông điệp \texttt{CertificateVerify} chứa chữ ký trên giá trị băm của bản ghi bắt tay tính đến thời điểm đó, bao gồm cả $g^a$ và $g^b$. Chữ ký này xác thực máy chủ và gắn giá trị $g^b$ với danh tính của máy chủ, nhờ đó chống được tấn công người đứng giữa nêu ở trên.
+\end{enumerate}
+
+Do khóa riêng $a$, $b$ chỉ dùng cho một phiên rồi bị hủy, việc lộ khóa dài hạn của máy chủ (khóa ký chứng chỉ) về sau không làm lộ nội dung các phiên trước. Tính chất này gọi là bảo mật chuyển tiếp (forward secrecy). Trao đổi khóa bằng RSA tĩnh không có tính chất này, vì lộ khóa riêng RSA của máy chủ là giải mã được mọi phiên đã ghi lại.
+
+Với Diffie--Hellman trên trường hữu hạn, TLS 1.3 chỉ cho phép các nhóm được đặt tên định nghĩa trong RFC~7919~\cite{rfc7919}, từ \texttt{ffdhe2048} đến \texttt{ffdhe8192}. Mỗi nhóm dùng một số nguyên tố an toàn cố định, phần tử sinh $g = 2$ và nhóm con bậc $q = (p-1)/2$, tức cùng cấu trúc nhóm được dùng trong bài. Các số nguyên tố này có dạng $p = (\ldots)\cdot 2^{64} - 1$, nên $p \equiv 7 \pmod 8$ và 2 là thặng dư bậc hai. Do đó $g = 2$ có bậc $q$ và không gặp vấn đề rò rỉ nêu ở Mục~\ref{sec:dh-phan-tu-sinh}; vấn đề đó chỉ xảy ra khi $p \equiv 3 \pmod 8$. Chương trình của nhóm sinh $p$ ngẫu nhiên nên không có ràng buộc này, và vì vậy chọn $g = h^2$.
+
+Về kích thước tham số, tấn công Logjam~\cite{logjam2015} cho thấy Diffie--Hellman 512 bit đã có thể bị phá trong thực tế, đặc biệt khi nhiều máy chủ dùng chung một nhóm: kẻ tấn công thực hiện phần tính toán trước tốn kém một lần cho nhóm đó, sau đó giải logarit rời rạc cho từng kết nối nhanh hơn nhiều. Vì vậy, kích thước 512 bit tối thiểu trong đề bài chỉ phù hợp cho mục đích học tập; các nhóm của TLS 1.3 bắt đầu từ 2048 bit.
