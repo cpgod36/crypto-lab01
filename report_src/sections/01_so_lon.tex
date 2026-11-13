@@ -132,7 +132,7 @@ Lũy thừa mô-đun & 1.502 / 1.502\\ \hline
 \end{longtable}
 \endgroup
 
-Kiểm tra trực tiếp giao diện trong \texttt{bigint\_tools/check.cpp}
+Một chương trình kiểm tra trực tiếp giao diện \texttt{BigInt}
 đạt thêm 170/170 điều kiện: loại ngoại lệ, đầu vào sai, chuẩn hóa limb,
 truy cập bit, xuất luồng và chia khi đầu ra trùng đầu vào.
 Ca D6 cụ thể dùng tử có các limb
@@ -143,7 +143,7 @@ Các con số trên chỉ mô tả phần số lớn, chưa xác nhận toàn b�
 
 Hiệu năng đo bằng \texttt{std::chrono::steady\_clock} trên cùng môi trường.
 Mỗi kích thước dùng 128 bộ dữ liệu tổng hợp xác định, đặt bit cao nhất
-để đủ chiều dài; mã tái lập nằm trong \texttt{bigint\_tools/benchmark.cpp}.
+để đủ chiều dài.
 Mỗi phép toán chạy làm nóng 128 lần. Nhân, chia và lấy dư đo 20.000 lần;
 lũy thừa đo 100 lần. Bảng ghi thời gian trung bình mỗi lần của một lượt đo;
 dao động do tải máy và WSL chưa được định lượng.

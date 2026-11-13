@@ -1,13 +1,13 @@
 # Tái lập số liệu phần BigInt
 
-Chạy từ thư mục gốc repo trên Linux/WSL. Các tệp ở đây thuộc phần báo cáo
-của Long; không thay đổi bộ kiểm thử chung trong `tests/`.
+Chạy từ thư mục gốc repo trên Linux/WSL. Các tệp ở đây bổ sung cho bộ kiểm thử
+chung trong `tests/`: kiểm tra trực tiếp giao diện `BigInt` và đo hiệu năng.
 
 ```sh
 mkdir -p project_01_source/build
-g++ -std=c++14 -O2 -Wall -Wextra -Wpedantic -I project_01_source report_src/bigint_tools/check.cpp project_01_source/bigint.cpp -o project_01_source/build/bigint-check
+g++ -std=c++14 -O2 -Wall -Wextra -Wpedantic -I project_01_source tests/bigint/check.cpp project_01_source/bigint.cpp -o project_01_source/build/bigint-check
 ./project_01_source/build/bigint-check
-g++ -std=c++14 -O2 -Wall -Wextra -Wpedantic -I project_01_source report_src/bigint_tools/benchmark.cpp project_01_source/bigint.cpp -o project_01_source/build/bigint-bench
+g++ -std=c++14 -O2 -Wall -Wextra -Wpedantic -I project_01_source tests/bigint/benchmark.cpp project_01_source/bigint.cpp -o project_01_source/build/bigint-bench
 ./project_01_source/build/bigint-bench
 cd tests && make
 ```

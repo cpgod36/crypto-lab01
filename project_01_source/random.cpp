@@ -8,6 +8,12 @@ void random_init(prng_ctx* ctx) {
     uint8_t seed[32];
     randombytes(seed, static_cast<uint8_t>(sizeof(seed)));
     prng_seed(ctx, seed, sizeof(seed));
+    // Xoa seed khoi bo nho sau khi dung. Ghi qua con tro volatile de trinh bien dich
+    // khong bo vong lap nay khi toi uu (memset tren bien sap het pham vi co the bi loai bo).
+    volatile uint8_t* wipe = seed;
+    for (size_t i = 0; i < sizeof(seed); ++i) {
+        wipe[i] = 0;
+    }
 }
 
 void random_init_fixed(prng_ctx* ctx, const uint8_t* seed, size_t length) {

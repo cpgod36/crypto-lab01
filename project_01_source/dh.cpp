@@ -15,7 +15,7 @@ const int MAX_GENERATOR_ATTEMPTS = 64;
 // Ca ba ham deu can khoang [2, p - 2] khac rong va q = (p - 1) / 2 nguyen, tuc p le va p >= 5.
 void require_valid_modulus(const BigInt& p) {
     if (p < BigInt(5) || !p.is_odd()) {
-        throw std::invalid_argument("p phai la so nguyen to an toan (le, p >= 5)");
+        throw std::invalid_argument("dh: p phai le va p >= 5 (so nguyen to an toan)");
     }
 }
 
@@ -37,7 +37,7 @@ BigInt generate_generator(prng_ctx* ctx, const BigInt& p) {
         // Kiem tra lai thay vi chi tin vao ly thuyet, de phat hien p khong phai so nguyen to an toan.
         if (g != one && modular_exponentiation(g, q, p) == one) return g;
     }
-    throw std::invalid_argument("khong tim duoc phan tu sinh: p khong phai so nguyen to an toan");
+    throw std::invalid_argument("generate_generator: khong tim duoc phan tu sinh, p khong phai so nguyen to an toan");
 }
 
 // Theo de bai, khoa rieng la so ngau nhien phan phoi deu trong [2, p - 2].
