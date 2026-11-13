@@ -20,7 +20,10 @@
 namespace {
 
 const long long MIN_BITS = 512;  // de bai yeu cau p toi thieu 512 bit
-const long long MAX_BITS = 16384;
+// Thoi gian sinh p tang rat nhanh theo so bit: do tren may cua nhom, 512 bit mat duoi 1 s,
+// 1024 bit vai giay, 2048 bit tu vai chuc giay den vai phut. Tren 4096 bit khong con thuc te.
+const long long MAX_BITS = 4096;
+const long long SLOW_BITS = 2048;  // tu muc nay tro len thi canh bao co the chay lau
 const long long MIN_ROUNDS = 1;
 const long long MAX_ROUNDS = 256;
 const size_t MAX_SEED_BYTES = 32;
@@ -127,7 +130,12 @@ int main(int argc, char** argv) {
         }
 
         // 1. Sinh so nguyen to an toan p va phan tu sinh g
-        std::cout << "Đang sinh số nguyên tố an toàn " << opt.bits << " bit...\n" << std::flush;
+        std::cout << "Đang sinh số nguyên tố an toàn " << opt.bits << " bit...\n";
+        if (static_cast<long long>(opt.bits) >= SLOW_BITS) {
+            std::cout << "Lưu ý: với " << opt.bits << " bit, việc sinh p có thể mất từ vài chục giây đến vài phút"
+                      << " (thời gian thay đổi nhiều giữa các lần chạy).\n";
+        }
+        std::cout << std::flush;
         const auto start = std::chrono::steady_clock::now();
         const BigInt p = generate_safe_prime(&ctx, opt.bits, opt.rounds);
         const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();

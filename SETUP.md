@@ -178,7 +178,11 @@ Dù agent viết phần nào, bạn vẫn là người chịu trách nhiệm v�
 - [ ] Báo cáo có đủ 6 mục của đề, gồm cả mục 3 (điểm cộng), có lệnh build và cách chạy, và có tên cùng MSSV của cả 3 người.
 - [ ] Báo cáo không còn chỗ trống `[...]`: tìm dấu `[` trong `main.tex` và `sections/`. Bảng phân công đã điền mức độ hoàn thành.
 - [ ] Biên dịch báo cáo hai lần (`pdflatex main.tex`) để mục lục đúng, rồi chép `main.pdf` vào `project_01_report/`.
-- [ ] File nộp đúng tên và đúng cấu trúc. `project_01_source/` chứa mọi file cần để build (`.cpp`, `.h`, `.c`, `Makefile`). Không đưa vào `.gitkeep`, file build, `tests/`, `report_src/`, `docs/`, và cả `template_bao_cao.zip` đang nằm trong `project_01_report/` trên máy Cao:
+- [ ] Commit hết mã nguồn, rồi đóng gói bằng `tools/package.sh` (trên Linux/WSL, từ thư mục gốc repo). Nếu `project_01_report/` có nhiều PDF, chỉ định tệp: `tools/package.sh project_01_report/<tên>.pdf`. Script làm các bước sau:
+  - Chỉ lấy các tệp đã commit trong `project_01_source/` và một PDF báo cáo.
+  - Biên dịch thử bằng cả `make` và `g++ *.cpp`, chạy `./dh` xem có in "Đúng" không.
+  - Tạo `24120026-24120088-24120155.zip` ở thư mục gốc repo, rồi kiểm tra file zip.
+- [ ] Mở file zip vừa tạo để xem lại, rồi nộp. File nộp phải đúng tên và đúng cấu trúc. `project_01_source/` chứa mọi file cần để build (`.cpp`, `.h`, `.c`, `Makefile`). Không đưa vào `.gitkeep`, file build, `tests/`, `report_src/`, `docs/`, và cả `template_bao_cao.zip` đang nằm trong `project_01_report/` trên máy Cao:
 
   ```text
   24120026-24120088-24120155.zip
