@@ -89,6 +89,10 @@ bool is_safe_prime_pair(prng_ctx* ctx, const BigInt& q, const BigInt& p, int rou
 }  // namespace
 
 bool is_probable_prime(prng_ctx* ctx, const BigInt& n, int rounds) {
+    // Voi rounds < 1, Miller-Rabin khong chay vong nao va moi hop so qua duoc chia thu se bi coi la nguyen to.
+    if (rounds < 1) {
+        throw std::invalid_argument("is_probable_prime: rounds phai >= 1");
+    }
     if (n.bit_length() <= kExactBits) {
         const uint64_t value = n.is_zero() ? 0 : n.limbs()[0];
         return is_prime_small(value);
@@ -111,6 +115,9 @@ bool is_probable_prime(prng_ctx* ctx, const BigInt& n, int rounds) {
 BigInt generate_safe_prime(prng_ctx* ctx, size_t bitsize, int rounds) {
     if (bitsize < 3) {
         throw std::invalid_argument("generate_safe_prime: bitsize qua nho (can >= 3)");
+    }
+    if (rounds < 1) {
+        throw std::invalid_argument("generate_safe_prime: rounds phai >= 1");
     }
 
     const size_t q_bits = bitsize - 1;

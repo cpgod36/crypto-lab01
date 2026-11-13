@@ -87,7 +87,7 @@ std::string BigInt::to_hex() const {
 }
 
 uint32_t BigInt::mod_small(uint32_t divisor) const {
-    if (divisor == 0) throw std::domain_error(u8"Chia cho 0 trong mod_small");
+    if (divisor == 0) throw std::domain_error("mod_small: chia cho 0");
     if (is_zero()) return 0;
     uint64_t rem = 0;
     for (size_t i = limbs_.size(); i > 0; --i) {
@@ -118,7 +118,7 @@ std::string BigInt::to_decimal() const {
 BigInt BigInt::from_hex(const std::string& text) {
     size_t start = 0;
     if (text.size() >= 2 && text[0] == '0' && (text[1] == 'x' || text[1] == 'X')) start = 2;
-    if (start == text.size()) throw std::invalid_argument("Empty hexadecimal number");
+    if (start == text.size()) throw std::invalid_argument("from_hex: chuoi rong");
     std::vector<uint32_t> limbs((text.size() - start + 7) / 8, 0);
     for (size_t i = start; i < text.size(); ++i) {
         const char c = text[i];
@@ -126,7 +126,7 @@ BigInt BigInt::from_hex(const std::string& text) {
         if (c >= '0' && c <= '9') digit = static_cast<uint32_t>(c - '0');
         else if (c >= 'a' && c <= 'f') digit = static_cast<uint32_t>(c - 'a' + 10);
         else if (c >= 'A' && c <= 'F') digit = static_cast<uint32_t>(c - 'A' + 10);
-        else throw std::invalid_argument("Invalid hexadecimal digit");
+        else throw std::invalid_argument("from_hex: ky tu khong phai chu so hex");
         const size_t offset = text.size() - 1 - i;
         limbs[offset / 8] |= digit << ((offset % 8) * 4);
     }
@@ -134,9 +134,9 @@ BigInt BigInt::from_hex(const std::string& text) {
 }
 
 BigInt BigInt::from_decimal(const std::string& text) {
-    if (text.empty()) throw std::invalid_argument("Empty decimal number");
+    if (text.empty()) throw std::invalid_argument("from_decimal: chuoi rong");
     for (char c : text) {
-        if (c < '0' || c > '9') throw std::invalid_argument("Invalid decimal digit");
+        if (c < '0' || c > '9') throw std::invalid_argument("from_decimal: ky tu khong phai chu so thap phan");
     }
     BigInt result;
     size_t pos = 0;
@@ -180,7 +180,7 @@ BigInt operator+(const BigInt& value, const BigInt& other) {
 
 BigInt operator-(const BigInt& value, const BigInt& other) {
     if (value < other) {
-        throw std::underflow_error(u8"Ket qua phep tru am");
+        throw std::underflow_error("operator-: ket qua am");
     }
     std::vector<uint32_t> result_limbs;
     result_limbs.reserve(value.limbs().size());
@@ -284,7 +284,7 @@ BigInt operator>>(const BigInt& value, size_t shift) {
 void BigInt::divmod(const BigInt& u_in, const BigInt& v_in, BigInt& q_out, BigInt& r_out) {
     BigInt quotient, remainder;
     if (v_in.is_zero()) {
-        throw std::domain_error(u8"Phep chia cho 0");
+        throw std::domain_error("divmod: chia cho 0");
     }
     if (u_in < v_in) {
         quotient = BigInt();
@@ -405,7 +405,7 @@ std::ostream& operator<<(std::ostream& out, const BigInt& value) {
 }
 
 BigInt modular_exponentiation(const BigInt& base, const BigInt& exponent, const BigInt& mod) {
-    if (mod.is_zero()) throw std::domain_error("Zero modulus");
+    if (mod.is_zero()) throw std::domain_error("modular_exponentiation: mo-dun bang 0");
     if (mod == BigInt(1)) return BigInt();
     BigInt result(1);
     BigInt factor = base % mod;

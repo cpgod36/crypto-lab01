@@ -115,6 +115,8 @@ Lệnh này build và đối chiếu chương trình với Python và `sympy`, r
 
 **Hạn nộp: 7:00 sáng thứ Ba 17/11/2026.** Nhóm tự đặt hạn nộp là **22:00 tối thứ Hai 16/11** để còn thời gian xử lý sự cố.
 
+> **Code đã khóa ngày 13/11 tại tag `code-freeze`**, sớm hơn mốc thứ Bảy trong lịch. Chương trình hoàn chỉnh và đạt toàn bộ kiểm thử. Từ giờ chỉ sửa lỗi nếu phát hiện, không thêm tính năng; số liệu trong báo cáo đo trên bản này. Báo cáo do Cao đảm nhận toàn bộ.
+
 | Ngày | Long | Việt | Cao |
 |---|---|---|---|
 | **T4 11/11** | Chuyển code `BigInt` từ PR #1 vào `bigint.cpp` mới (nhánh `bigint-v2`), sửa theo review | Cài môi trường; `random.cpp` | ~~Dựng khung mã nguồn, `Makefile`, `tests/`, khung báo cáo~~ (xong, PR #3) |
