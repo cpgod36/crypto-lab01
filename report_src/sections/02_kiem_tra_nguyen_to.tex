@@ -52,13 +52,44 @@ Số nguyên tố $p$ là \emph{an toàn} nếu $q = (p-1)/2$ cũng là số ngu
 Chưa có chứng minh rằng có vô hạn số nguyên tố Sophie Germain. Theo giả thuyết Hardy--Littlewood~\cite{hardy1923}, xác suất một số lẻ $q$ ngẫu nhiên cỡ $x$ thỏa cả $q$ và $2q + 1$ đều nguyên tố xấp xỉ $4C_2 / (\ln q \cdot \ln(2q+1))$, với $C_2 \approx 0{,}6602$ là hằng số số nguyên tố sinh đôi. Từ đó, số ứng viên $q$ lẻ cần thử trung bình là khoảng 47.600 với $p$ 512 bit, 190.600 với 1024 bit và 762.800 với 2048 bit. Con số này cho thấy cần lọc ứng viên thật rẻ trước khi chạy Miller--Rabin.
 
 \paragraph{Thuật toán.}
-Hàm \texttt{generate\_safe\_prime} lặp lại các bước sau cho đến khi tìm được $p$:
+Hàm \texttt{generate\_safe\_prime} lặp lại các bước sau cho đến khi tìm được $p$ (Sơ đồ~\ref{sd:safe-prime}):
 \begin{enumerate}
 \item Chọn $q$ ngẫu nhiên có đúng \texttt{bitsize}$\,-\,1$ bit: đặt bit cao nhất bằng 1 để $p = 2q+1$ có đúng \texttt{bitsize} bit, đặt bit thấp nhất bằng 1 để $q$ lẻ.
 \item Sàng bằng 1.228 số nguyên tố lẻ $r \leq 10.000$: loại $q$ nếu $r \mid q$ hoặc $r \mid 2q + 1$. Điều kiện thứ hai tương đương $2(q \bmod r) + 1 \equiv 0 \pmod r$, nên mỗi $r$ chỉ cần một phép \texttt{mod\_small} trên $q$, không cần tính $p$.
 \item Chạy một vòng Miller--Rabin trên $q$ rồi trên $p$ để loại nhanh phần lớn ứng viên còn lại.
 \item Chạy đủ $k$ vòng Miller--Rabin trên cả $q$ và $p$; nếu cả hai đạt thì trả về $p$.
 \end{enumerate}
+
+\begin{sodo}[H]
+\centering
+\caption{Lưu đồ sinh số nguyên tố an toàn (\texttt{generate\_safe\_prime}).}
+\label{sd:safe-prime}
+\begin{tikzpicture}[
+    node distance=6mm,
+    box/.style={draw=blue!50!black, fill=blue!3, rounded corners=2pt, align=center, font=\small\linespread{1}\selectfont, text width=6.2cm, inner sep=5pt},
+    dec/.style={draw=blue!50!black, fill=blue!3, diamond, aspect=2.6, align=center, font=\small\linespread{1}\selectfont, inner sep=1pt},
+    term/.style={draw=blue!50!black, fill=blue!10, rounded corners=8pt, align=center, font=\small, inner sep=5pt},
+    arr/.style={-{Stealth}, thick, blue!50!black},
+    lbl/.style={font=\footnotesize, inner sep=2pt}]
+  \node[term] (start) {Bắt đầu};
+  \node[box, below=of start] (pick) {Chọn ngẫu nhiên $q$ có đúng \texttt{bitsize}$\,-\,1$ bit;\\ đặt bit cao nhất và bit thấp nhất bằng 1};
+  \node[dec, below=of pick] (sieve) {Có $r \leq 10.000$ nguyên tố\\ chia hết $q$ hoặc $2q+1$?};
+  \node[dec, below=9mm of sieve] (mr1) {$q$ và $p$ qua\\ 1 vòng Miller--Rabin?};
+  \node[dec, below=of mr1] (mrk) {$q$ và $p$ qua\\ $k$ vòng Miller--Rabin?};
+  \node[term, below=of mrk] (out) {Trả về $p = 2q + 1$};
+
+  \coordinate (loopx) at ($(sieve.east) + (1.3cm, 0)$);
+  \draw[arr] (start) -- (pick);
+  \draw[arr] (pick) -- (sieve);
+  \draw[arr] (sieve) -- node[lbl, right] {Không (khoảng 1\% ứng viên)} (mr1);
+  \draw[arr] (mr1) -- node[lbl, right] {Có} (mrk);
+  \draw[arr] (mrk) -- node[lbl, right] {Có} (out);
+  \draw[thick, blue!50!black] (sieve.east) -- node[lbl, above] {Có} (sieve.east -| loopx);
+  \draw[thick, blue!50!black] (mr1.east) -- node[lbl, above] {Không} (mr1.east -| loopx);
+  \draw[thick, blue!50!black] (mrk.east) -- node[lbl, above] {Không} (mrk.east -| loopx);
+  \draw[arr] (mrk.east -| loopx) -- (pick.east -| loopx) -- (pick.east);
+\end{tikzpicture}
+\end{sodo}
 Mỗi ứng viên được chọn lại ngẫu nhiên từ đầu, độc lập với các lần thử trước, và mọi bước lọc đều tất định theo $q$. Vì vậy, nếu bỏ qua xác suất sai của Miller--Rabin, mọi số nguyên tố an toàn có đúng \texttt{bitsize} bit đều có cùng xác suất được chọn.
 
 \paragraph{Hiệu quả của bước sàng.}
