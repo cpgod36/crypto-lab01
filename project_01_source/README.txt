@@ -3,7 +3,7 @@ Nhóm: 24120026 - 24120088 - 24120155
 
 YÊU CẦU
   - Linux có glibc >= 2.25 (thư viện sinh số ngẫu nhiên dùng getrandom trong <sys/random.h>).
-    Không biên dịch trực tiếp được trên Windows; có thể dùng WSL.
+    Không biên dịch được bằng MSVC hoặc MinGW trên Windows; có thể dùng WSL.
   - Trình biên dịch hỗ trợ C++14 (g++ hoặc clang++).
 
 BIÊN DỊCH (trong thư mục này, chọn một trong hai cách)

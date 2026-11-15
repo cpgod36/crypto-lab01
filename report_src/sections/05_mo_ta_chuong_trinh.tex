@@ -33,7 +33,7 @@ Hàm \texttt{main} thực hiện đúng các bước của chương trình mẫu
 \subsection{Biên dịch và chạy}
 
 \paragraph{Môi trường.}
-Chương trình cần hệ điều hành Linux có glibc từ phiên bản 2.25 trở lên, do thư viện sinh số ngẫu nhiên dùng hàm \texttt{getrandom} trong \texttt{<sys/random.h>}, và trình biên dịch C++ hỗ trợ C++14 (g++ hoặc clang++). Chương trình không biên dịch được trực tiếp trên Windows vì thiếu \texttt{<sys/random.h>}; trên Windows có thể dùng WSL.
+Chương trình cần hệ điều hành Linux có glibc từ phiên bản 2.25 trở lên, do thư viện sinh số ngẫu nhiên dùng hàm \texttt{getrandom} trong \texttt{<sys/random.h>}, và trình biên dịch C++ hỗ trợ C++14 (g++ hoặc clang++). Chương trình không biên dịch được bằng MSVC hoặc MinGW trên Windows vì thiếu \texttt{<sys/random.h>}; trên Windows có thể dùng WSL.
 
 \paragraph{Biên dịch.}
 Trong thư mục \texttt{project\_01\_source}, dùng một trong hai cách:
@@ -48,6 +48,7 @@ Cả hai cách đều đã được thử với g++ 16.2.0 và clang++ 21.1.8, �
 \paragraph{Chạy.}
 Lệnh \texttt{./dh} chạy với các giá trị mặc định ($p$ 512 bit, 40 vòng Miller--Rabin, seed lấy từ hệ điều hành) và in các số ở hệ thập phân. Chương trình trả mã thoát 0 khi hai bí mật chung trùng khớp, 1 khi có lỗi trong lúc chạy hoặc hai bí mật không trùng khớp, và 2 khi tham số dòng lệnh không hợp lệ.
 
+\needspace{12\baselineskip}
 \subsection{Tham số}
 
 {\renewcommand{\arraystretch}{1.25}
@@ -61,7 +62,7 @@ Lệnh \texttt{./dh} chạy với các giá trị mặc định ($p$ 512 bit, 40
 \endhead
 \hline
 \endlastfoot
-\texttt{-{}-bits N} & Số bit của $p$, từ 512 đến 4096, mặc định 512. Từ 2048 bit, chương trình in lưu ý rằng việc sinh $p$ có thể mất vài phút (Bảng~\ref{tab:safe-prime-time}). \\ \hline
+\texttt{-{}-bits N} & Số bit của $p$, từ 512 đến 4096, mặc định 512. Từ 2048 bit, chương trình in lưu ý rằng việc sinh $p$ có thể mất vài phút; ở 4096 bit có thể tới hàng chục phút (Mục~\ref{sec:nguyen-to}). \\ \hline
 \texttt{-{}-rounds R} & Số vòng Miller--Rabin, từ 1 đến 256, mặc định 40 (xác suất sai không quá $2^{-80}$). \\ \hline
 \texttt{-{}-hex} & In các số ở hệ 16 thay vì hệ 10. \\ \hline
 \texttt{-{}-show-private} & In thêm khóa riêng $a$, $b$; chỉ dùng để kiểm tra. \\ \hline
@@ -70,7 +71,7 @@ Lệnh \texttt{./dh} chạy với các giá trị mặc định ($p$ 512 bit, 40
 \end{longtable}
 }
 
-Các giới hạn của tham số được khai báo thành hằng số ở đầu \texttt{main.cpp} (\texttt{MIN\_BITS}, \texttt{MAX\_BITS}, \texttt{MIN\_ROUNDS}, \texttt{MAX\_ROUNDS}), nên có thể điều chỉnh tại một chỗ. Một số thành phần khác cũng được khai báo thành hằng số: số nguyên tố lớn nhất dùng để sàng và chia thử (\texttt{kSieveLimit} $= 10.000$ trong \texttt{prime.cpp}), và số lần thử tối đa khi tìm phần tử sinh (\texttt{MAX\_GENERATOR\_ATTEMPTS} $= 64$ trong \texttt{dh.cpp}). Tham số không hợp lệ được báo lỗi kèm khoảng giá trị cho phép, sau đó chương trình in hướng dẫn sử dụng, ví dụ:
+Các giới hạn của tham số được khai báo thành hằng số ở đầu \texttt{main.cpp} (\texttt{MIN\_BITS}, \texttt{MAX\_BITS}, \texttt{MIN\_ROUNDS}, \texttt{MAX\_ROUNDS}), nên có thể điều chỉnh tại một chỗ. Một số thành phần khác cũng được khai báo thành hằng số: cận trên của các số nguyên tố dùng để sàng và chia thử (\texttt{kSieveLimit} $= 10.000$ trong \texttt{prime.cpp}), và số lần thử tối đa khi tìm phần tử sinh (\texttt{MAX\_GENERATOR\_ATTEMPTS} $= 64$ trong \texttt{dh.cpp}). Tham số không hợp lệ được báo lỗi kèm khoảng giá trị cho phép, sau đó chương trình in hướng dẫn sử dụng, ví dụ:
 
 \begin{Verbatim}[breaklines=true, fontsize=\footnotesize, frame=single]
 $ ./dh --bits 300

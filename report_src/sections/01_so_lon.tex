@@ -117,10 +117,11 @@ Bộ kiểm thử đối chiếu dùng số nguyên của Python làm chuẩn, v
 20261111, toán hạng từ 0 đến 4096 bit và các mẫu limb sát biên (limb bằng 0,
 $\mathtt{FFFFFFFF}$, $\mathtt{80000000}$). Riêng phép chia có thêm 10.000 cặp
 toán hạng được dựng để số chia sát lũy thừa của 2 và số dư sát biên, nhằm
-kích hoạt bước cộng trả D6.
+kích hoạt bước cộng trả D6. Mọi phép toán đều cho kết quả đúng
+(Bảng~\ref{tab:bigint-tests}).
 
-% Bảng ngắn dùng table (không ngắt trang) thay vì longtable.
-\begin{table}[!htbp]
+% Bảng ngắn dùng table (không ngắt trang) thay vì longtable; [H] giữ bảng đúng vị trí.
+\begin{table}[H]
 \centering
 \caption{Kết quả phần số lớn của bộ kiểm thử đối chiếu.}\label{tab:bigint-tests}
 \renewcommand{\arraystretch}{1.4}
