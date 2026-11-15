@@ -13,7 +13,8 @@ Với $B=2^{32}$, số $a$ được biểu diễn bởi
 \[
  a=\sum_{i=0}^{n-1}a_i B^i,\qquad 0\leq a_i<B.
 \]
-Các limb \texttt{uint32\_t} nằm trong \texttt{std::vector} theo thứ tự thấp
+Mỗi chữ số $a_i$ trong cơ số $B$ là một số nguyên 32 bit không dấu, gọi là một
+\emph{limb}. Các limb \texttt{uint32\_t} nằm trong \texttt{std::vector} theo thứ tự thấp
 trước. Ví dụ, \texttt{0x1234567890abcdef} có hai limb
 \texttt{0x90abcdef} và \texttt{0x12345678}. Số 0 dùng vector rỗng;
 số khác 0 luôn có limb cao nhất khác 0.
@@ -62,7 +63,7 @@ Với số chia nhiều limb, dùng thuật toán D của Knuth~\cite{knuth1997}
 \widehat q=\left\lfloor\frac{u_{j+m}B+u_{j+m-1}}{v_{m-1}}\right\rfloor,
 \]
 với $m$ là số limb của mẫu. Dùng limb tiếp theo để hiệu chỉnh ước lượng.
-\item Trừ $\widehat qv$ khỏi phần tử đang xét. Nếu còn âm, giảm
+\item Trừ $\widehat q \cdot v$ khỏi phần đang xét của tử. Nếu kết quả âm, giảm
 $\widehat q$ một đơn vị và cộng trả $v$ (bước D6).
 \item Ghép các chữ số thương và dịch phải phần dư $d$ bit.
 \end{enumerate}
@@ -118,18 +119,14 @@ $\mathtt{FFFFFFFF}$, $\mathtt{80000000}$). Riêng phép chia có thêm 10.000 c�
 toán hạng được dựng để số chia sát lũy thừa của 2 và số dư sát biên, nhằm
 kích hoạt bước cộng trả D6.
 
-\begingroup
-\renewcommand{\theHtable}{bigint.\arabic{table}}
-\begin{longtable}{|l|r|}
-\caption{Kết quả phần số lớn của bộ kiểm thử đối chiếu.}\label{tab:bigint-tests}\\
+% Bảng ngắn dùng table (không ngắt trang) thay vì longtable.
+\begin{table}[!htbp]
+\centering
+\caption{Kết quả phần số lớn của bộ kiểm thử đối chiếu.}\label{tab:bigint-tests}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|l|r|}
 \hline
 \textbf{Phép toán} & \textbf{Số ca đạt / tổng}\\ \hline
-\endfirsthead
-\hline
-\textbf{Phép toán} & \textbf{Số ca đạt / tổng}\\ \hline
-\endhead
-\hline
-\endlastfoot
 Cộng, nhân, so sánh (mỗi loại) & 20.000 / 20.000\\ \hline
 Trừ & 20.001 / 20.001\\ \hline
 Chia & 28.181 / 28.181\\ \hline
@@ -139,9 +136,9 @@ Xuất thập phân & 20.000 / 20.000\\ \hline
 Đọc thập phân & 20.001 / 20.001\\ \hline
 Dư với mẫu nhỏ, độ dài bit (mỗi loại) & 20.000 / 20.000\\ \hline
 Lũy thừa mô-đun & 1.502 / 1.502\\ \hline
-\textbf{Tổng} & \textbf{257.865 / 257.865}\\
-\end{longtable}
-\endgroup
+\textbf{Tổng} & \textbf{257.865 / 257.865}\\ \hline
+\end{tabular}
+\end{table}
 
 Một chương trình kiểm tra trực tiếp giao diện \texttt{BigInt}
 đạt thêm 170/170 điều kiện: loại ngoại lệ, đầu vào sai, chuẩn hóa limb,
