@@ -54,7 +54,7 @@ $u=qv+r$, $0\leq r<v$. Chia cho 0 ném \texttt{std::domain\_error}.
 Nếu $u<v$, kết quả là $q=0$, $r=u$; nếu số chia chỉ có một limb,
 duyệt từ cao xuống thấp với phần dư 64 bit, mất $O(n)$.
 
-Với số chia nhiều limb, dùng thuật toán Knuth D:
+Với số chia nhiều limb, dùng thuật toán D của Knuth~\cite{knuth1997}:
 \begin{enumerate}
 \item Dịch cả tử và mẫu $d$ bit để limb cao nhất của mẫu ít nhất $B/2$.
 \item Tại vị trí $j$, lấy hai limb cao để ước lượng thương
@@ -103,17 +103,28 @@ kể cả $b^0\bmod1$. Với $M>1$, số mũ 0 trả 1.
 
 \subsection{Kiểm thử và hiệu năng}
 
-Mã cuối được biên dịch trên Kali GNU/Linux 2026.2 trong WSL2,
-kernel \texttt{6.6.87.2-}\allowbreak\texttt{microsoft-}\allowbreak\texttt{standard-WSL2}, CPU Intel Core
-i5-12450HX, 12 CPU logic, g++ 16.2.0, cờ
-\texttt{-std=c++14 -O2 -Wall -Wextra -Wpedantic}, không có cảnh báo
-biên dịch. Bộ kiểm thử đối chiếu dùng số nguyên Python làm chuẩn,
-seed 20261111, toán hạng từ 0 đến 4096 bit và các mẫu limb sát biên.
+\paragraph{Môi trường thực nghiệm.}
+Mọi số liệu trong báo cáo được đo trên cùng một môi trường: Kali GNU/Linux
+(bản rolling) trong WSL2, nhân Linux
+\texttt{6.18.33.2-}\allowbreak\texttt{microsoft-}\allowbreak\texttt{standard-WSL2},
+CPU AMD Ryzen AI 7 PRO 350 (16 luồng), g++ 16.2.0, glibc 2.43, cờ
+\texttt{-std=c++14 -O2 -Wall -Wextra -Wpedantic}; chương trình biên dịch
+không có cảnh báo.
+
+\paragraph{Tính đúng đắn.}
+Bộ kiểm thử đối chiếu dùng số nguyên của Python làm chuẩn, với seed cố định
+20261111, toán hạng từ 0 đến 4096 bit và các mẫu limb sát biên (limb bằng 0,
+$\mathtt{FFFFFFFF}$, $\mathtt{80000000}$). Riêng phép chia có thêm 10.000 cặp
+toán hạng được dựng để số chia sát lũy thừa của 2 và số dư sát biên, nhằm
+kích hoạt bước cộng trả D6.
 
 \begingroup
 \renewcommand{\theHtable}{bigint.\arabic{table}}
 \begin{longtable}{|l|r|}
 \caption{Kết quả phần số lớn của bộ kiểm thử đối chiếu.}\label{tab:bigint-tests}\\
+\hline
+\textbf{Phép toán} & \textbf{Số ca đạt / tổng}\\ \hline
+\endfirsthead
 \hline
 \textbf{Phép toán} & \textbf{Số ca đạt / tổng}\\ \hline
 \endhead
@@ -139,14 +150,15 @@ Ca D6 cụ thể dùng tử có các limb
 $(0,0,\mathtt{80000000},\mathtt{7fffffff})$ và mẫu
 $(1,0,\mathtt{80000000})$, theo thứ tự thấp trước, các giá trị viết ở
 hệ hex; kiểm tra cả thương, dư và đẳng thức $u=qv+r$.
-Các con số trên chỉ mô tả phần số lớn, chưa xác nhận toàn bộ ứng dụng.
+Kết quả kiểm thử của toàn chương trình được trình bày ở Mục~\ref{sec:chuong-trinh}.
 
-Hiệu năng đo bằng \texttt{std::chrono::steady\_clock} trên cùng môi trường.
-Mỗi kích thước dùng 128 bộ dữ liệu tổng hợp xác định, đặt bit cao nhất
-để đủ chiều dài.
-Mỗi phép toán chạy làm nóng 128 lần. Nhân, chia và lấy dư đo 20.000 lần;
-lũy thừa đo 100 lần. Bảng ghi thời gian trung bình mỗi lần của một lượt đo;
-dao động do tải máy và WSL chưa được định lượng.
+\paragraph{Hiệu năng.}
+Thời gian được đo bằng \texttt{std::chrono::steady\_clock}.
+Mỗi kích thước dùng 128 bộ toán hạng tổng hợp xác định, đặt bit cao nhất
+để đủ chiều dài. Mỗi phép toán chạy làm nóng 128 lần; nhân, chia và lấy dư
+được đo 20.000 lần, lũy thừa mô-đun đo 100 lần. Bảng~\ref{tab:bigint-bench}
+ghi thời gian trung bình mỗi lần của một lượt đo; dao động giữa các lượt
+do tải máy chưa được định lượng.
 
 \begingroup
 \renewcommand{\theHtable}{bigint.\arabic{table}}
@@ -154,19 +166,22 @@ dao động do tải máy và WSL chưa được định lượng.
 \caption{Thời gian trung bình của các phép toán số lớn.}\label{tab:bigint-bench}\\
 \hline
 \textbf{Phép toán} & \textbf{512 bit} & \textbf{1024 bit} & \textbf{2048 bit}\\ \hline
+\endfirsthead
+\hline
+\textbf{Phép toán} & \textbf{512 bit} & \textbf{1024 bit} & \textbf{2048 bit}\\ \hline
 \endhead
 \hline
 \endlastfoot
-Nhân $n\times n$ (ns) & 172,45 & 580,59 & 2.260,00\\ \hline
-Chia $2n/n$ (ns) & 480,35 & 1.274,69 & 4.173,36\\ \hline
-Lấy dư $2n/n$ (ns) & 464,72 & 1.254,24 & 4.160,27\\ \hline
-Lũy thừa mô-đun (ms) & 0,49 & 2,86 & 20,36\\
+Nhân $n\times n$ (ns) & 136,98 & 460,22 & 1.774,90\\ \hline
+Chia $2n/n$ (ns) & 335,38 & 972,59 & 3.183,68\\ \hline
+Lấy dư $2n/n$ (ns) & 337,94 & 988,76 & 3.145,40\\ \hline
+Lũy thừa mô-đun (ms) & 0,37 & 2,17 & 15,77\\
 \end{longtable}
 \endgroup
 
 Trong dòng cuối, cơ số, số mũ và mô-đun đều đủ $n$ bit.
-Nhân trường học và chia Knuth D có chi phí tăng theo kích thước;
-lũy thừa còn tăng số vòng lặp theo số bit của mũ. Hướng cải thiện là
-nhân Karatsuba và giảm mô-đun Montgomery cho mô-đun lẻ.
-Phiên bản hiện tại chỉ hỗ trợ số không âm và không bảo đảm thời gian
-thực thi độc lập với bit bí mật.
+Khi số bit tăng gấp đôi, thời gian nhân và chia tăng khoảng 2,9 đến 3,9 lần,
+gần với hệ số 4 của các thuật toán $O(n^2)$; thời gian lũy thừa mô-đun tăng
+khoảng 6 đến 7 lần, gần với hệ số 8 của độ phức tạp $O(Ln^2)$ khi $L$ cũng
+tăng gấp đôi. Các hạn chế và hướng cải thiện được tổng hợp ở
+Mục~\ref{sec:tu-danh-gia}.

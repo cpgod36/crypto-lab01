@@ -1,16 +1,123 @@
-% Phụ trách: Cao. Mục 2.5.5 của đề: cách chạy chương trình, cách đổi tham số
-% để điều chỉnh độ lớn số nguyên tố và các thành phần khác.
 \section{Mô tả chương trình}
 \label{sec:chuong-trinh}
 
 \subsection{Cấu trúc mã nguồn}
 
-[Các tệp trong \texttt{project\_01\_source} và vai trò của từng tệp.]
+Mã nguồn nằm trong thư mục \texttt{project\_01\_source}, gồm khoảng 1.000 dòng C++14 do nhóm viết và thư viện sinh số ngẫu nhiên được cung cấp kèm đề bài. Mỗi mô-đun gồm một tệp tiêu đề khai báo giao diện và một tệp cài đặt.
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.3\linewidth}|>{\raggedright\arraybackslash}p{0.6\linewidth}|}
+\caption{Các tệp mã nguồn.}\label{tab:files} \\
+\hline
+\textbf{Tệp} & \textbf{Nội dung} \\ \hline
+\endfirsthead
+\hline
+\textbf{Tệp} & \textbf{Nội dung} \\ \hline
+\endhead
+\hline
+\endlastfoot
+\texttt{bigint.h}, \texttt{bigint.cpp} & Kiểu số nguyên lớn \texttt{BigInt} và hàm \texttt{modular\_exponentiation} (Mục~\ref{sec:so-lon}) \\ \hline
+\texttt{random.h}, \texttt{random.cpp} & Khởi tạo bộ sinh, \texttt{random\_bits}, \texttt{random\_range} (Mục~\ref{sec:ngau-nhien}) \\ \hline
+\texttt{prime.h}, \texttt{prime.cpp} & \texttt{is\_probable\_prime}, \texttt{generate\_safe\_prime} (Mục~\ref{sec:nguyen-to}) \\ \hline
+\texttt{dh.h}, \texttt{dh.cpp} & \texttt{generate\_generator}, \texttt{generate\_private\_key}, \texttt{is\_valid\_public\_value} (Mục~\ref{sec:diffie-hellman}) \\ \hline
+\texttt{main.cpp} & Đọc tham số dòng lệnh, chạy trao đổi khóa giữa Alice và Bob, in kết quả \\ \hline
+\texttt{prng\_lib.cpp} & Gộp thư viện sinh số ngẫu nhiên vào một đơn vị biên dịch, để có thể biên dịch toàn bộ chương trình bằng một lệnh \texttt{g++} \\ \hline
+\texttt{lib/fips202/} & Thư viện SHAKE128 và bộ sinh số giả ngẫu nhiên được cung cấp kèm đề bài, giữ nguyên \\ \hline
+\texttt{Makefile} & Quy tắc biên dịch \\
+\end{longtable}
+}
+
+Hàm \texttt{main} thực hiện đúng các bước của chương trình mẫu trong đề: sinh $p$ và $g$, sinh khóa riêng $a$, $b$, tính giá trị công khai $A$, $B$, kiểm tra giá trị công khai, tính bí mật chung ở mỗi bên và xác minh hai giá trị trùng nhau.
 
 \subsection{Biên dịch và chạy}
 
-[Môi trường, lệnh biên dịch, lệnh chạy, kết quả mẫu.]
+\paragraph{Môi trường.}
+Chương trình cần hệ điều hành Linux có glibc từ phiên bản 2.25 trở lên, do thư viện sinh số ngẫu nhiên dùng hàm \texttt{getrandom} trong \texttt{<sys/random.h>}, và trình biên dịch C++ hỗ trợ C++14 (g++ hoặc clang++). Trên Windows có thể dùng WSL.
+
+\paragraph{Biên dịch.}
+Trong thư mục \texttt{project\_01\_source}, dùng một trong hai cách:
+
+\begin{Verbatim}[breaklines=true, fontsize=\footnotesize, frame=single]
+make                                  # tạo tệp chạy ./dh; "make clean" để dọn
+g++ -std=c++14 -O2 *.cpp -o dh        # không cần make
+\end{Verbatim}
+
+Cả hai cách đều đã được thử với g++ 16.2.0 và clang++, không có cảnh báo khi bật \texttt{-Wall -Wextra -Wpedantic}.
+
+\paragraph{Chạy.}
+Lệnh \texttt{./dh} chạy với các giá trị mặc định ($p$ 512 bit, 40 vòng Miller--Rabin, seed lấy từ hệ điều hành) và in các số ở hệ thập phân. Chương trình trả mã thoát 0 khi hai bí mật chung trùng khớp, 1 khi có lỗi trong lúc chạy, và 2 khi tham số dòng lệnh không hợp lệ.
 
 \subsection{Tham số}
 
-[Các tham số dòng lệnh hoặc hằng số trong mã: số bit của $p$, số vòng Miller-Rabin, seed; cách thay đổi.]
+{\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.22\linewidth}|>{\raggedright\arraybackslash}p{0.68\linewidth}|}
+\caption{Các tham số dòng lệnh.}\label{tab:options} \\
+\hline
+\textbf{Tham số} & \textbf{Ý nghĩa} \\ \hline
+\endfirsthead
+\hline
+\textbf{Tham số} & \textbf{Ý nghĩa} \\ \hline
+\endhead
+\hline
+\endlastfoot
+\texttt{-{}-bits N} & Số bit của $p$, từ 512 đến 4096, mặc định 512. Từ 2048 bit, chương trình in lưu ý rằng việc sinh $p$ có thể mất vài phút (Bảng~\ref{tab:safe-prime-time}). \\ \hline
+\texttt{-{}-rounds R} & Số vòng Miller--Rabin, từ 1 đến 256, mặc định 40 (xác suất sai không quá $2^{-80}$). \\ \hline
+\texttt{-{}-hex} & In các số ở hệ 16 thay vì hệ 10. \\ \hline
+\texttt{-{}-show-private} & In thêm khóa riêng $a$, $b$; chỉ dùng để kiểm tra. \\ \hline
+\texttt{-{}-seed HEX} & Dùng seed cố định (tối đa 32 byte) thay vì seed từ hệ điều hành, để kết quả lặp lại được; chỉ dùng để kiểm thử. \\ \hline
+\texttt{-{}-help} & In hướng dẫn sử dụng. \\
+\end{longtable}
+}
+
+Các giới hạn của tham số được khai báo thành hằng số ở đầu \texttt{main.cpp} (\texttt{MIN\_BITS}, \texttt{MAX\_BITS}, \texttt{MIN\_ROUNDS}, \texttt{MAX\_ROUNDS}), nên có thể điều chỉnh tại một chỗ. Tham số không hợp lệ được báo lỗi kèm khoảng giá trị cho phép, ví dụ:
+
+\begin{Verbatim}[breaklines=true, fontsize=\footnotesize, frame=single]
+$ ./dh --bits 300
+Lỗi: --bits cần số nguyên từ 512 đến 4096, nhận được: 300
+\end{Verbatim}
+
+\paragraph{Kết quả mẫu.}
+Lần chạy dưới đây dùng seed cố định nên có thể tái lập chính xác. Dòng thời gian được bỏ đi vì thay đổi giữa các lần chạy.
+
+\begin{Verbatim}[breaklines=true, breakanywhere=true, fontsize=\scriptsize, frame=single]
+$ ./dh --seed 4c616230312d4448 --hex --show-private
+Đang sinh số nguyên tố an toàn 512 bit...
+
+p = 0xd807f0bff02dee8fe3edac4fb62ecfd6cfb9a97dfa0a34fdc629d4e2aa2438badfa879f58aafc67db95589a8ca104783559ae19d639d3f7b73dfda8b569ff6eb
+g = 0x82e578438b73282e207ab4acd3e1bd27c54f1af4455b3e237c61df6cfd3037fef38f15476eba52b426968b58c092c346d03f3b2b4b9c033cfccc2631c5919d5b
+
+a (khóa riêng Alice) = 0x8aa0b6329a1b8190664f956d8c1d12b038310599cd437c980210cb743654f3f3d58340462b6646c8c2e087dec70865ca59b0dc3d801e9f5e5c27d44fca7a552f
+b (khóa riêng Bob) = 0x2f88dcc98c50c39ef527885daa34f66221d42e4068855771f100f83875ae236ecd8e0f062c33e8a518c456d5813d157efbf73579f93c13fe771fed8a58a60b3b
+
+A = g^a mod p (Alice gửi Bob) = 0xd3519e5f95066c2d7d63c9352ed8027290762690b7e06abbc8205328f0b9d11d0bcda74c50c396baf1a89c33e4b9b4299bbbf00993bf25fb05e6b2ce28dbc5de
+B = g^b mod p (Bob gửi Alice) = 0x7ed6b00aee96fe45f6a1c1ee3c4d188b2d7b67a0e2520f7cc895ec10f5f4bce20bc0c07ab5f8af7ccbb4fee06933cf8229ea95e7ebcb5bd16e20146cc88bbd55
+
+Bí mật chung Alice nhận được: 0x2a7435dee6f1d61851c9539694e7ef6fb72e4afabedb52b654cd6ddc1aa51ce5153950892625b160c36113e91513334ab7d9054ec25d837ff8c0fb571f665dc
+Bí mật chung Bob nhận được: 0x2a7435dee6f1d61851c9539694e7ef6fb72e4afabedb52b654cd6ddc1aa51ce5153950892625b160c36113e91513334ab7d9054ec25d837ff8c0fb571f665dc
+Quá trình tính toán đúng không? Đúng
+\end{Verbatim}
+
+\subsection{Kiểm thử}
+
+Ngoài mã nguồn nộp, nhóm xây dựng một bộ kiểm thử đối chiếu. Bộ kiểm thử gọi trực tiếp các hàm của chương trình và so sánh kết quả với các cài đặt chuẩn độc lập trong Python. Ngoài ra, nó chạy chương trình hoàn chỉnh và kiểm tra lại kết quả. Bảng~\ref{tab:tests} tổng hợp kết quả trên mã nguồn cuối.
+
+{\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.2\linewidth}|>{\raggedright\arraybackslash}p{0.52\linewidth}|r|}
+\caption{Kết quả bộ kiểm thử đối chiếu.}\label{tab:tests} \\
+\hline
+\textbf{Phần} & \textbf{Chuẩn đối chiếu} & \textbf{Đạt / tổng} \\ \hline
+\endfirsthead
+\hline
+\textbf{Phần} & \textbf{Chuẩn đối chiếu} & \textbf{Đạt / tổng} \\ \hline
+\endhead
+\hline
+\endlastfoot
+Số lớn & Số nguyên của Python & 257.865 / 257.865 \\ \hline
+Số ngẫu nhiên & Luồng \texttt{shake\_128} của \texttt{hashlib}; miền giá trị và độ đều & 214 / 214 \\ \hline
+Số nguyên tố & \texttt{isprime} của SymPy & 628 / 628 \\ \hline
+Diffie--Hellman & Miền giá trị khóa riêng, bậc của $g$, quy tắc kiểm tra giá trị công khai & 135 / 135 \\ \hline
+Toàn chương trình & Chạy \texttt{./dh} 3 lần ở 512 bit và 1 lần ở 1024 bit, dùng SymPy kiểm tra $p$, $(p-1)/2$, bậc của $g$, miền khóa riêng, $A$, $B$ và bí mật chung; kiểm tra tính lặp lại với \texttt{-{}-seed} và việc từ chối tham số sai & 6 / 6 \\
+\end{longtable}
+}
+
+Bộ kiểm thử cũng đạt toàn bộ khi chương trình được biên dịch kèm AddressSanitizer và UndefinedBehaviorSanitizer, nghĩa là không phát hiện truy cập bộ nhớ sai hay hành vi không xác định.
