@@ -37,7 +37,7 @@ NIST SP 800-90A~\cite{sp80090a} chuẩn hóa ba bộ sinh tất định dựa tr
 Chương trình dùng thư viện sinh số giả ngẫu nhiên được cung cấp kèm đề bài, xây trên hàm SHAKE128 của chuẩn SHA-3~\cite{fips202}. SHAKE128 là hàm băm có đầu ra mở rộng (XOF), với mức an toàn 128 bit. Tệp \texttt{random.cpp} xây dựng các hàm sau trên thư viện này:
 \begin{itemize}
 \item \texttt{random\_init} lấy 32 byte (256 bit) seed từ \texttt{getrandom}, hấp thụ vào trạng thái SHAKE128, rồi xóa mảng seed khỏi bộ nhớ. Phép xóa ghi qua con trỏ \texttt{volatile} để trình biên dịch không loại bỏ nó khi tối ưu.
-\item \texttt{random\_init\_fixed} nhận seed cho trước, chỉ dùng khi cần chạy lặp lại được để kiểm thử (tùy chọn \texttt{-{}-seed}). Khi dùng seed cố định, toàn bộ mảng seed phải được khởi tạo; nếu chỉ chép một phần, các byte còn lại có giá trị không xác định và kết quả không lặp lại được.
+\item \texttt{random\_init\_fixed} hấp thụ đúng \texttt{length} byte seed cho trước (từ 1 đến 32 byte, lấy từ tùy chọn \texttt{-{}-seed}) vào SHAKE128. Hàm này chỉ dùng khi cần chạy lặp lại được để kiểm thử, vì seed cố định thì không còn bí mật.
 \item \texttt{random\_bits} sinh số phân phối đều trong $[0, 2^k)$: lấy $\lceil k/32 \rceil$ từ 32 bit từ luồng SHAKE128 rồi xóa các bit thừa ở từ cao nhất.
 \item \texttt{random\_range} sinh số phân phối đều trong $[\ell, h]$ bằng phương pháp lấy mẫu loại bỏ, trình bày dưới đây.
 \end{itemize}
@@ -49,7 +49,7 @@ Cách làm phổ biến $\ell + (x \bmod m)$, với $m = h - \ell + 1$, bị l�
 Seed 256 bit lớn hơn mức an toàn 128 bit của SHAKE128, nên độ an toàn của luồng đầu ra bị giới hạn bởi SHAKE128 chứ không bởi seed. Bộ sinh có hai hạn chế cần lưu ý:
 \begin{itemize}
 \item \textbf{Không nạp lại entropy.} Mọi số ngẫu nhiên của một lần chạy đều suy ra từ một seed duy nhất. Với chương trình chạy một lần rồi kết thúc như ở đây, điều này chấp nhận được; với dịch vụ chạy dài, cần reseed định kỳ.
-\item \textbf{Không chống truy ngược.} Hoán vị Keccak-$f$ dùng trong SHAKE128 khả nghịch, nên ai đọc được toàn bộ trạng thái hiện tại có thể chạy ngược hoán vị và khôi phục các khối đầu ra trước đó. Bertoni và các cộng sự~\cite{bertoni2010} chỉ ra rằng bộ sinh dạng bọt biển không có tính chất này theo mặc định, mà phải bổ sung một bước ``quên'' (forget) để xóa thông tin về trạng thái cũ; Gaži và Tessaro~\cite{gazi2016} sau đó đề xuất một cấu trúc bọt biển có chứng minh về tính bền vững. Trong chương trình này, trạng thái chỉ tồn tại trong bộ nhớ của tiến trình trong vài giây, nên rủi ro thấp; tuy vậy đây là một điểm cần cải thiện nếu dùng bộ sinh lâu dài.
+\item \textbf{Không chống truy ngược.} Hoán vị Keccak-$f$ dùng trong SHAKE128 khả nghịch, nên ai đọc được toàn bộ trạng thái hiện tại có thể chạy ngược hoán vị và khôi phục các khối đầu ra trước đó. Bertoni và các cộng sự~\cite{bertoni2010} chỉ ra rằng bộ sinh dạng bọt biển không có tính chất này theo mặc định, mà phải bổ sung một bước ``quên'' (forget) để xóa thông tin về trạng thái cũ; Gaži và Tessaro~\cite{gazi2016} sau đó đề xuất một cấu trúc bọt biển có chứng minh về tính bền vững. Trong chương trình này, trạng thái chỉ tồn tại trong bộ nhớ của tiến trình trong thời gian chạy, từ dưới một giây đến vài phút tùy số bit, nên rủi ro thấp; tuy vậy đây là một điểm cần cải thiện nếu dùng bộ sinh lâu dài.
 \end{itemize}
 
 \subsection{Kiểm tra bộ sinh}
@@ -59,7 +59,7 @@ Seed 256 bit lớn hơn mức an toàn 128 bit của SHAKE128, nên độ an to�
 Với 200 seed ngẫu nhiên dài từ 1 đến 32 byte, 25 giá trị 64 bit đầu tiên do chương trình sinh ra (sau \texttt{random\_init\_fixed}) đều trùng với luồng đầu ra của hàm \texttt{shake\_128} trong thư viện chuẩn \texttt{hashlib} của Python. Kết quả này xác nhận seed được hấp thụ đúng và đầu ra đúng là luồng SHAKE128.
 
 \paragraph{Kiểm định thống kê.}
-Chương trình sinh 16 MiB, tức $134.217.728$ bit, từ \texttt{random\_bits} với seed lấy từ hệ điều hành. Ba kiểm định được áp dụng với mức ý nghĩa $\alpha = 0{,}01$, hai kiểm định đầu theo NIST SP 800-22~\cite{sp80022}:
+Chương trình sinh 16 MiB, tức $134.217.728$ bit, từ \texttt{random\_bits} với seed lấy từ hệ điều hành. Ba kiểm định được áp dụng với mức ý nghĩa $\alpha = 0{,}01$, hai kiểm định đầu theo NIST SP 800-22~\cite{sp80022}. Luồng bit được đọc theo thứ tự byte, và trong mỗi byte từ bit thấp đến bit cao; thứ tự này chỉ ảnh hưởng đến kiểm định dãy chạy.
 
 {\renewcommand{\arraystretch}{1.25}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.38\linewidth}|r|c|}
