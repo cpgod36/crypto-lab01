@@ -81,9 +81,10 @@ Lỗi: --bits cần số nguyên từ 512 đến 4096, nhận được: 300
 \paragraph{Kết quả mẫu.}
 Lần chạy dưới đây dùng seed cố định nên có thể tái lập chính xác. Dòng thời gian được bỏ đi vì thay đổi giữa các lần chạy.
 
-\begin{Verbatim}[breaklines=true, breakanywhere=true, fontsize=\scriptsize, frame=single]
+% Phông chữ đơn cách không có sẵn chữ Đ, nên dùng lệnh \DJ (commandchars cho phép gọi lệnh trong khối này).
+\begin{Verbatim}[breaklines=true, breakanywhere=true, fontsize=\scriptsize, frame=single, commandchars=\\\{\}]
 $ ./dh --seed 4c616230312d4448 --hex --show-private
-Đang sinh số nguyên tố an toàn 512 bit...
+\DJ{}ang sinh số nguyên tố an toàn 512 bit...
 
 p = 0xd807f0bff02dee8fe3edac4fb62ecfd6cfb9a97dfa0a34fdc629d4e2aa2438badfa879f58aafc67db95589a8ca104783559ae19d639d3f7b73dfda8b569ff6eb
 g = 0x82e578438b73282e207ab4acd3e1bd27c54f1af4455b3e237c61df6cfd3037fef38f15476eba52b426968b58c092c346d03f3b2b4b9c033cfccc2631c5919d5b
@@ -96,7 +97,7 @@ B = g^b mod p (Bob gửi Alice) = 0x7ed6b00aee96fe45f6a1c1ee3c4d188b2d7b67a0e252
 
 Bí mật chung Alice nhận được: 0x2a7435dee6f1d61851c9539694e7ef6fb72e4afabedb52b654cd6ddc1aa51ce5153950892625b160c36113e91513334ab7d9054ec25d837ff8c0fb571f665dc
 Bí mật chung Bob nhận được: 0x2a7435dee6f1d61851c9539694e7ef6fb72e4afabedb52b654cd6ddc1aa51ce5153950892625b160c36113e91513334ab7d9054ec25d837ff8c0fb571f665dc
-Quá trình tính toán đúng không? Đúng
+Quá trình tính toán đúng không? \DJ{}úng
 \end{Verbatim}
 
 \subsection{Kiểm thử}

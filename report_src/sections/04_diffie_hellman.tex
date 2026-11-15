@@ -11,7 +11,7 @@ Giao thức Diffie--Hellman~\cite{diffie1976,galbraith-ch20} cho phép hai bên 
 \item Mỗi bên kiểm tra giá trị công khai nhận được (Mục~\ref{sec:dh-kiem-tra}), rồi Alice tính $s = B^a \bmod p$, Bob tính $s = A^b \bmod p$.
 \end{enumerate}
 
-Hai bên thu được cùng một giá trị vì $B^a = g^{ab} = A^b \pmod p$.
+Hai bên thu được cùng một giá trị vì $B^a = g^{ab} = A^b \pmod p$. Do $g$ có bậc $q$, hai khóa riêng $a$ và $a + q$ cho cùng một giá trị công khai, nên không gian khóa thực tế có khoảng $q$ phần tử; chương trình vẫn lấy khóa riêng trong $[2, p-2]$ đúng theo yêu cầu của đề, và với $p$ 512 bit thì $q \approx 2^{511}$ vẫn đủ lớn để vét cạn là bất khả thi.
 
 \begin{sodo}[H]
 \centering
