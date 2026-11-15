@@ -50,13 +50,7 @@ Số nguyên tố $p$ là \emph{an toàn} nếu $q = (p-1)/2$ cũng là số ngu
 Chưa có chứng minh rằng có vô hạn số nguyên tố Sophie Germain. Theo giả thuyết Hardy--Littlewood~\cite{hardy1923}, xác suất một số lẻ $q$ lớn được chọn ngẫu nhiên thỏa cả $q$ và $2q + 1$ đều nguyên tố xấp xỉ $4C_2 / (\ln q \cdot \ln(2q+1))$, với $C_2 \approx 0{,}6602$ là hằng số số nguyên tố sinh đôi. Thay $q \approx 2^{\texttt{bitsize}-1}$, số ứng viên $q$ lẻ cần thử trung bình là khoảng 47.600 với $p$ 512 bit, 190.600 với 1024 bit và 762.800 với 2048 bit. Con số này cho thấy cần lọc ứng viên thật rẻ trước khi chạy Miller--Rabin.
 
 \paragraph{Thuật toán.}
-Hàm \texttt{generate\_safe\_prime} lặp lại các bước sau cho đến khi tìm được $p$ (Sơ đồ~\ref{sd:safe-prime}):
-\begin{enumerate}
-\item Chọn $q$ ngẫu nhiên có đúng \texttt{bitsize}$\,-\,1$ bit: đặt bit cao nhất bằng 1 để $p = 2q+1$ có đúng \texttt{bitsize} bit, đặt bit thấp nhất bằng 1 để $q$ lẻ.
-\item Sàng bằng 1.228 số nguyên tố lẻ $r \leq 10.000$: loại $q$ nếu $r \mid q$ hoặc $r \mid 2q + 1$. Điều kiện thứ hai tương đương $2(q \bmod r) + 1 \equiv 0 \pmod r$, nên mỗi $r$ chỉ cần một phép \texttt{mod\_small} trên $q$, không cần tính $p$.
-\item Chạy một vòng Miller--Rabin trên $q$ rồi trên $p$ để loại nhanh phần lớn ứng viên còn lại.
-\item Chạy đủ $k$ vòng Miller--Rabin trên cả $q$ và $p$; nếu cả hai đạt thì trả về $p$.
-\end{enumerate}
+Hàm \texttt{generate\_safe\_prime} lặp lại quy trình trong Sơ đồ~\ref{sd:safe-prime} cho đến khi tìm được $p$. Mỗi vòng chọn ngẫu nhiên một số $q$ có đúng \texttt{bitsize}$\,-\,1$ bit, với bit cao nhất bằng 1 để $p = 2q+1$ có đúng \texttt{bitsize} bit và bit thấp nhất bằng 1 để $q$ lẻ. Ứng viên bị loại nếu có một số nguyên tố lẻ $r \leq 10.000$ (tổng cộng 1.228 số) chia hết $q$ hoặc $2q + 1$; điều kiện sau tương đương $2(q \bmod r) + 1 \equiv 0 \pmod r$, nên mỗi $r$ chỉ cần một phép \texttt{mod\_small} trên $q$ mà không cần tính $p$. Ứng viên còn lại được chạy một vòng Miller--Rabin trên $q$ rồi trên $p$ để loại nhanh, sau đó đủ $k$ vòng trên cả hai số; nếu cả hai đạt, hàm trả về $p$.
 
 \begin{sodo}[H]
 \centering
@@ -95,12 +89,12 @@ Với $q$ ngẫu nhiên, mỗi số nguyên tố lẻ $r$ loại $q$ với xác 
 \[
 \prod_{\substack{3 \leq r \leq 10.000\\ r \text{ nguyên tố}}} \left(1 - \frac{2}{r}\right) \approx 0{,}979\%.
 \]
-Thực nghiệm khớp với ước lượng này: trên 200.000 ứng viên ngẫu nhiên cho $p$ 512 bit, 1.965 ứng viên sống sót (0,983\%); trên 100.000 ứng viên cho $p$ 1024 bit, 959 ứng viên sống sót (0,959\%). Như vậy, bước sàng loại khoảng 99\% ứng viên chỉ bằng các phép chia số lớn cho số nhỏ, và với $p$ 512 bit chỉ khoảng 466 ứng viên trên 47.600 cần đến Miller--Rabin.
+Thực nghiệm khớp với ước lượng này: trên 200.000 ứng viên ngẫu nhiên cho $p$ 512 bit, 1.965 ứng viên sống sót (0,983\%); trên 100.000 ứng viên cho $p$ 1024 bit, 959 ứng viên sống sót (0,959\%). Bước sàng do đó loại khoảng 99\% ứng viên chỉ bằng các phép chia số lớn cho số nhỏ; với $p$ 512 bit, chỉ khoảng 466 trong 47.600 ứng viên cần đến Miller--Rabin.
 
 \subsection{Kết quả thực nghiệm}
 
 \paragraph{Tính đúng đắn.}
-Kết quả của \texttt{is\_probable\_prime} được đối chiếu với hàm \texttt{isprime} của thư viện SymPy trên 619 số. Tập kiểm tra gồm:
+Kết quả của \texttt{is\_probable\_prime} được đối chiếu với hàm \texttt{isprime} của thư viện SymPy trên 619 số, gồm:
 \begin{itemize}
 \item 600 số ngẫu nhiên có tối đa 8, 16, 24, 40, 64, 128 hoặc 256 bit (cả chẵn lẫn lẻ);
 \item các số nhỏ từ 0 đến 5;
@@ -109,10 +103,10 @@ Kết quả của \texttt{is\_probable\_prime} được đối chiếu với hà
 \item số 318665857834031151167461, không phải số Carmichael nhưng là số giả nguyên tố mạnh với mọi cơ số nguyên tố đến 37;
 \item số nguyên tố Mersenne $2^{521} - 1$, hợp số $2^{523} - 1$, và số nguyên tố an toàn 1024 bit của nhóm Oakley 2 (RFC~2409) cùng $(p-1)/2$ của nó.
 \end{itemize}
-Kết quả khớp hoàn toàn (619/619). Các số giả nguyên tố mạnh ở trên sẽ vượt qua Miller--Rabin nếu dùng một tập cơ số nhỏ cố định, nhưng bị phát hiện nhờ cơ số được chọn ngẫu nhiên. Với \texttt{generate\_safe\_prime}, 9 lần sinh ở 64, 128 và 256 bit, cùng 4 lần chạy chương trình hoàn chỉnh ở 512 và 1024 bit (Mục~\ref{sec:chuong-trinh}), đều cho $p$ đúng số bit, và SymPy xác nhận cả $p$ lẫn $(p-1)/2$ là số nguyên tố. Cộng lại, phần số nguyên tố của bộ kiểm thử gồm $619 + 9 = 628$ ca (Bảng~\ref{tab:tests}).
+Kết quả khớp ở cả 619 số. Các số giả nguyên tố mạnh trong danh sách sẽ vượt qua Miller--Rabin nếu chỉ dùng một tập nhỏ cơ số cố định, nhưng bị phát hiện nhờ cơ số được chọn ngẫu nhiên. Với \texttt{generate\_safe\_prime}, 9 lần sinh ở 64, 128 và 256 bit, cùng 4 lần chạy chương trình hoàn chỉnh ở 512 và 1024 bit (Mục~\ref{sec:chuong-trinh}), đều cho $p$ đúng số bit, và SymPy xác nhận cả $p$ lẫn $(p-1)/2$ là số nguyên tố, nâng tổng số ca của phần này lên $619 + 9 = 628$.
 
 \paragraph{Thời gian.}
-Bảng~\ref{tab:safe-prime-time} ghi thời gian sinh số nguyên tố an toàn của chương trình hoàn chỉnh, mỗi lần chạy dùng seed mới từ hệ điều hành, trên môi trường mô tả ở Mục~\ref{sec:so-lon}. Cột cuối là thời gian của \texttt{is\_probable\_prime} với một vòng Miller--Rabin (gồm cả bước chia thử) trên số nguyên tố an toàn cùng kích thước, trung bình trên 200 lần; bước chia thử chỉ chiếm khoảng 1\% đến 8\% thời gian này.
+Bảng~\ref{tab:safe-prime-time} ghi thời gian sinh số nguyên tố an toàn của chương trình hoàn chỉnh, mỗi lần chạy dùng seed mới từ hệ điều hành, trên môi trường mô tả ở Mục~\ref{sec:so-lon}. Cột cuối là thời gian trung bình qua 200 lần gọi \texttt{is\_probable\_prime} với một vòng Miller--Rabin trên số nguyên tố an toàn cùng kích thước; thời gian này gồm cả bước chia thử, vốn chỉ chiếm khoảng 1\% đến 8\%.
 
 {\small\renewcommand{\arraystretch}{1.25}
 \begin{longtable}{|r|r|r|r|r|r|r|}
@@ -131,8 +125,6 @@ Bảng~\ref{tab:safe-prime-time} ghi thời gian sinh số nguyên tố an toàn
 \end{longtable}
 }
 
-Có hai nhận xét về bảng này:
-\begin{itemize}
-\item \textbf{Thời gian dao động rất mạnh giữa các lần chạy.} Số ứng viên phải thử trước khi gặp một số nguyên tố an toàn tuân theo phân phối hình học, nên độ lệch chuẩn xấp xỉ bằng giá trị trung bình, và trung vị thường nhỏ hơn trung bình, như ở 512 và 1024 bit. Ở 2048 bit, bốn lần chạy dao động từ 9 đến 134 giây và trung vị lớn hơn trung bình; với số lần chạy ít như vậy, các giá trị này chỉ mang tính tham khảo.
-\item \textbf{Thời gian trung bình phù hợp với mô hình ước lượng.} Nếu coi chi phí chủ yếu đến từ ít nhất một vòng Miller--Rabin cho mỗi ứng viên vượt qua bước sàng, thời gian dự kiến xấp xỉ bằng số ứng viên qua sàng nhân với thời gian một vòng, tức khoảng $466 \times 0{,}38 \text{ ms} \approx 0{,}18$ giây ở 512 bit, $1.866 \times 2{,}28 \text{ ms} \approx 4{,}3$ giây ở 1024 bit, và $7.467 \times 15{,}3 \text{ ms} \approx 114$ giây ở 2048 bit. Các giá trị đo được (0,25; 4,7 và 79 giây) có cùng bậc độ lớn. Theo mô hình, mỗi khi số bit tăng gấp đôi, số ứng viên tăng khoảng 4 lần theo $(\ln p)^2$ và chi phí mỗi vòng Miller--Rabin tăng khoảng 6 đến 7 lần, nên thời gian tăng khoảng 24 đến 27 lần. Số đo cho mức tăng thấp hơn (19 lần từ 512 lên 1024 bit, 17 lần từ 1024 lên 2048 bit) nhưng cùng bậc, phù hợp với số lần chạy ít và phương sai lớn. Ngoại suy cho $p$ 4096 bit (giới hạn trên của chương trình): nhân thời gian đo ở 2048 bit với hệ số 17 đến 27 cho khoảng 20 đến 40 phút, còn mô hình trên cho khoảng 1 giờ (29.873 ứng viên qua sàng, mỗi vòng Miller--Rabin khoảng 0,12 giây); vì vậy việc sinh $p$ 4096 bit có thể mất từ 20 phút đến khoảng 1 giờ.
-\end{itemize}
+Thời gian dao động mạnh giữa các lần chạy, vì số ứng viên phải thử trước khi gặp một số nguyên tố an toàn tuân theo phân phối hình học: độ lệch chuẩn xấp xỉ bằng giá trị trung bình, và trung vị thường nhỏ hơn trung bình, như ở 512 và 1024 bit. Ở 2048 bit, bốn lần chạy dao động từ 9 đến 134 giây và trung vị lớn hơn trung bình; với số lần chạy ít như vậy, các giá trị này chỉ có ý nghĩa ước lượng.
+
+Thời gian trung bình phù hợp với một mô hình ước lượng đơn giản. Nếu chi phí chủ yếu đến từ ít nhất một vòng Miller--Rabin cho mỗi ứng viên vượt qua bước sàng, thời gian dự kiến xấp xỉ bằng số ứng viên qua sàng nhân với thời gian một vòng: khoảng $466 \times 0{,}38 \text{ ms} \approx 0{,}18$ giây ở 512 bit, $1.866 \times 2{,}28 \text{ ms} \approx 4{,}3$ giây ở 1024 bit và $7.467 \times 15{,}3 \text{ ms} \approx 114$ giây ở 2048 bit. Các giá trị đo được (0,25; 4,7 và 79 giây) có cùng bậc độ lớn. Theo mô hình, mỗi khi số bit tăng gấp đôi, số ứng viên tăng khoảng 4 lần theo $(\ln p)^2$ và chi phí mỗi vòng Miller--Rabin tăng khoảng 6 đến 7 lần, nên thời gian tăng khoảng 24 đến 27 lần. Mức tăng đo được thấp hơn (19 lần từ 512 lên 1024 bit, 17 lần từ 1024 lên 2048 bit) nhưng cùng bậc, phù hợp với số lần chạy ít và phương sai lớn. Với $p$ 4096 bit (giới hạn trên của chương trình), ngoại suy từ số đo ở 2048 bit với hệ số 17 đến 27 cho khoảng 20 đến 40 phút, còn mô hình cho khoảng 1 giờ (29.873 ứng viên qua sàng, mỗi vòng Miller--Rabin khoảng 0,12 giây).

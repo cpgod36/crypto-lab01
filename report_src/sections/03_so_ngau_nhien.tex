@@ -3,63 +3,34 @@
 
 \subsection{Tính ngẫu nhiên trong mật mã học}
 
-Phần lớn các cơ chế mật mã dựa trên giả thiết rằng một số giá trị bí mật được chọn ngẫu nhiên và kẻ tấn công không đoán được: khóa riêng, khóa phiên, vectơ khởi tạo, nonce, muối. Trong chương trình này, số ngẫu nhiên được dùng để sinh các khóa riêng $a$, $b$, sinh phần tử $h$ để tạo phần tử sinh $g$, sinh ứng viên $q$ khi tìm số nguyên tố an toàn, và chọn cơ số cho Miller--Rabin. Trong đó khóa riêng là giá trị nhạy cảm nhất: nếu kẻ tấn công thu hẹp được tập giá trị có thể của $a$, họ có thể vét cạn tập đó và tính ra bí mật chung $B^a \bmod p$, bất kể $p$ lớn đến đâu.
+Nhiều cơ chế mật mã giả thiết rằng các giá trị bí mật như khóa riêng, khóa phiên, vectơ khởi tạo, nonce hay muối được chọn ngẫu nhiên và không thể đoán trước. Trong chương trình này, số ngẫu nhiên được dùng để sinh khóa riêng $a$, $b$, sinh phần tử $h$ tạo nên phần tử sinh $g$, sinh ứng viên $q$ khi tìm số nguyên tố an toàn và chọn cơ số cho Miller--Rabin. Khóa riêng là giá trị nhạy cảm nhất: nếu kẻ tấn công thu hẹp được tập giá trị có thể của $a$, họ có thể vét cạn tập đó để tính bí mật chung $B^a \bmod p$, bất kể $p$ lớn đến đâu.
 
-Với mật mã, \emph{trông có vẻ ngẫu nhiên} là chưa đủ; điều cần là \emph{không thể đoán}. Hai sự cố thực tế cho thấy điều này:
-\begin{itemize}
-\item \textbf{OpenSSL trên Debian (2006--2008).} Một thay đổi trong gói OpenSSL của Debian vô tình loại gần hết nguồn entropy khỏi bộ sinh số ngẫu nhiên, chỉ còn lại mã tiến trình (process ID). Mọi khóa sinh ra trên các hệ thống bị ảnh hưởng chỉ thuộc một tập rất nhỏ có thể liệt kê hết, nên có thể đoán được~\cite{debian2008}.
-\item \textbf{Khóa yếu trên thiết bị mạng (2012).} Khảo sát khóa công khai TLS và SSH trên Internet phát hiện nhiều khóa RSA dùng chung thừa số nguyên tố, nên phân tích được bằng ước chung lớn nhất, cùng nhiều chữ ký DSA dùng lặp nonce. Nguyên nhân chính là các thiết bị nhúng sinh khóa ngay sau khi khởi động, khi bộ sinh của hệ điều hành chưa thu đủ entropy~\cite{heninger2012}.
-\end{itemize}
-Trong cả hai trường hợp, đầu ra của bộ sinh vẫn có thể vượt qua các kiểm định thống kê thông thường, nhưng không gian giá trị thực tế quá nhỏ hoặc bị lặp lại.
+Vì vậy, yêu cầu đối với số ngẫu nhiên trong mật mã là tính không thể dự đoán, chứ không chỉ là phân phối trông có vẻ đều. Năm 2008, người ta phát hiện một thay đổi được đưa vào gói OpenSSL của Debian từ năm 2006 đã vô tình loại gần hết nguồn entropy khỏi bộ sinh số ngẫu nhiên, chỉ còn lại mã tiến trình (process ID); mọi khóa sinh ra trên các hệ thống bị ảnh hưởng trong thời gian đó chỉ thuộc một tập nhỏ có thể liệt kê hết~\cite{debian2008}. Năm 2012, một khảo sát khóa công khai TLS và SSH trên Internet phát hiện nhiều khóa RSA dùng chung thừa số nguyên tố, phân tích được bằng ước chung lớn nhất, và nhiều chữ ký DSA dùng lặp nonce; nguyên nhân chính là các thiết bị nhúng sinh khóa ngay sau khi khởi động, khi bộ sinh của hệ điều hành chưa thu đủ entropy~\cite{heninger2012}. Ở cả hai trường hợp, đầu ra của bộ sinh vẫn có thể vượt qua các kiểm định thống kê thông thường, nhưng không gian giá trị thực tế quá nhỏ hoặc bị lặp lại.
 
 \subsection{Sinh số ngẫu nhiên an toàn trên máy tính}
 
-\paragraph{Ngẫu nhiên thật và giả ngẫu nhiên.}
-Máy tính là thiết bị tất định, nên tính ngẫu nhiên phải lấy từ các hiện tượng vật lý khó dự đoán, gọi chung là nguồn entropy: thời điểm ngắt phần cứng, nhiễu thời gian của thiết bị, bộ sinh số ngẫu nhiên phần cứng của CPU. Nguồn entropy thường chậm và phân phối không đều, nên không dùng trực tiếp. Thay vào đó, một bộ sinh số giả ngẫu nhiên an toàn cho mật mã (CSPRNG) nhận một \emph{seed} có đủ entropy rồi mở rộng thành luồng bit dài một cách tất định. CSPRNG cần thỏa các tính chất sau~\cite{sp80090a}:
-\begin{itemize}
-\item \textbf{Không phân biệt được với ngẫu nhiên thật.} Không biết seed thì không có thuật toán hiệu quả nào dự đoán được bit tiếp theo tốt hơn đoán mò, kể cả khi đã biết mọi bit trước đó.
-\item \textbf{Chống truy ngược (backtracking resistance).} Kẻ tấn công lấy được trạng thái hiện tại cũng không khôi phục được các đầu ra trước đó.
-\item \textbf{Chống dự đoán (prediction resistance).} Sau khi bị lộ trạng thái, bộ sinh khôi phục được độ an toàn nhờ nạp lại entropy mới (reseed).
-\end{itemize}
+Máy tính là thiết bị tất định, nên tính ngẫu nhiên phải lấy từ các hiện tượng vật lý khó dự đoán, gọi chung là nguồn entropy, chẳng hạn thời điểm ngắt phần cứng, nhiễu thời gian của thiết bị hay bộ sinh số ngẫu nhiên phần cứng của CPU. Nguồn entropy thường chậm và phân phối không đều, nên không được dùng trực tiếp. Thay vào đó, một bộ sinh số giả ngẫu nhiên an toàn cho mật mã (CSPRNG) nhận một \emph{seed} có đủ entropy rồi mở rộng thành luồng bit dài một cách tất định. Theo NIST SP 800-90A~\cite{sp80090a}, một CSPRNG cần có ba tính chất. Thứ nhất, khi không biết seed, không thuật toán hiệu quả nào dự đoán được bit tiếp theo tốt hơn đoán mò, kể cả khi đã biết mọi bit trước đó. Thứ hai, bộ sinh cần chống truy ngược (backtracking resistance): kẻ tấn công lấy được trạng thái hiện tại cũng không khôi phục được các đầu ra trước đó. Thứ ba, bộ sinh cần chống dự đoán (prediction resistance): sau khi bị lộ trạng thái, bộ sinh khôi phục được độ an toàn nhờ nạp lại entropy mới (reseed).
 
-\paragraph{Giao diện của hệ điều hành.}
-Trên Linux, nhân hệ điều hành thu entropy từ nhiều nguồn và cung cấp đầu ra của một CSPRNG qua lời gọi hệ thống \texttt{getrandom} (từ Linux 3.17, có trong glibc từ phiên bản 2.25). Theo mặc định, \texttt{getrandom} chặn cho đến khi bộ sinh được khởi tạo với đủ entropy~\cite{getrandom}, nhờ đó tránh được tình huống sinh khóa khi chưa có entropy như ở sự cố năm 2012 nêu trên. Đây là cách được khuyến nghị để chương trình ứng dụng lấy seed.
+Trên Linux, nhân hệ điều hành thu entropy từ nhiều nguồn và cung cấp đầu ra của một CSPRNG qua lời gọi hệ thống \texttt{getrandom}, có từ Linux 3.17 và được glibc hỗ trợ từ phiên bản 2.25. Theo mặc định, \texttt{getrandom} chặn cho đến khi bộ sinh được khởi tạo với đủ entropy~\cite{getrandom}, nhờ đó tránh được tình huống sinh khóa khi chưa có entropy như ở khảo sát năm 2012. Đây là cách được khuyến nghị để chương trình ứng dụng lấy seed.
 
-\paragraph{Những bộ sinh không phù hợp.}
-Các hàm như \texttt{rand()} hay \texttt{std::mt19937} của C++ được thiết kế cho mô phỏng, không cho mật mã. \texttt{mt19937} là bộ sinh tuyến tính trên trường GF(2): mỗi đầu ra 32 bit là một hàm khả nghịch của một từ trạng thái, nên từ 624 đầu ra liên tiếp có thể khôi phục toàn bộ trạng thái và dự đoán mọi đầu ra về sau. Ngoài ra, seed của chúng thường lấy từ thời gian, vốn dễ đoán.
+Ngược lại, các hàm như \texttt{rand()} hay \texttt{std::mt19937} của C++ được thiết kế cho mô phỏng chứ không cho mật mã. \texttt{mt19937} là bộ sinh tuyến tính trên trường GF(2), trong đó mỗi đầu ra 32 bit là một hàm khả nghịch của một từ trạng thái; vì vậy từ 624 đầu ra liên tiếp có thể khôi phục toàn bộ trạng thái và dự đoán mọi đầu ra về sau. Seed của các bộ sinh này cũng thường lấy từ thời gian, vốn dễ đoán.
 
-\paragraph{Các cấu trúc chuẩn.}
-NIST SP 800-90A~\cite{sp80090a} chuẩn hóa ba bộ sinh tất định dựa trên hàm băm (Hash\_DRBG), HMAC (HMAC\_DRBG) và mã khối (CTR\_DRBG). Một hướng khác là dùng cấu trúc bọt biển (sponge) của Keccak/SHA-3: seed được hấp thụ (absorb) vào trạng thái, rồi đầu ra được vắt (squeeze) ra theo nhu cầu~\cite{bertoni2010}.
+Về các cấu trúc chuẩn, NIST SP 800-90A~\cite{sp80090a} quy định ba bộ sinh tất định dựa trên hàm băm (Hash\_DRBG), HMAC (HMAC\_DRBG) và mã khối (CTR\_DRBG). Một hướng khác dùng cấu trúc bọt biển (sponge) của Keccak/SHA-3, trong đó seed được hấp thụ (absorb) vào trạng thái rồi đầu ra được vắt (squeeze) ra theo nhu cầu~\cite{bertoni2010}.
 
 \subsection{Bộ sinh số ngẫu nhiên của chương trình}
 
-\paragraph{Cấu trúc.}
-Chương trình dùng thư viện sinh số giả ngẫu nhiên được cung cấp kèm đề bài, xây trên hàm SHAKE128 của chuẩn SHA-3~\cite{fips202}. SHAKE128 là hàm băm có đầu ra mở rộng (XOF), với mức an toàn 128 bit. Tệp \texttt{random.cpp} xây dựng các hàm sau trên thư viện này:
-\begin{itemize}
-\item \texttt{random\_init} lấy 32 byte (256 bit) seed từ \texttt{getrandom}, hấp thụ vào trạng thái SHAKE128, rồi xóa mảng seed khỏi bộ nhớ. Phép xóa ghi qua con trỏ \texttt{volatile} để trình biên dịch không loại bỏ nó khi tối ưu.
-\item \texttt{random\_init\_fixed} hấp thụ đúng \texttt{length} byte seed cho trước (từ 1 đến 32 byte, lấy từ tùy chọn \texttt{-{}-seed}) vào SHAKE128. Hàm này chỉ dùng khi cần chạy lặp lại được để kiểm thử, vì seed cố định thì không còn bí mật.
-\item \texttt{random\_bits} sinh số phân phối đều trong $[0, 2^k)$: lấy $\lceil k/32 \rceil$ từ 32 bit từ luồng SHAKE128 rồi xóa các bit thừa ở từ cao nhất.
-\item \texttt{random\_range} sinh số phân phối đều trong $[\ell, h]$ bằng phương pháp lấy mẫu loại bỏ, trình bày dưới đây.
-\end{itemize}
+Chương trình dùng thư viện sinh số giả ngẫu nhiên được cung cấp kèm đề bài, xây trên SHAKE128 của chuẩn SHA-3~\cite{fips202}. SHAKE128 là hàm băm có đầu ra mở rộng (XOF) với mức an toàn 128 bit. Tệp \texttt{random.cpp} xây dựng bốn hàm trên thư viện này. Hàm \texttt{random\_init} lấy 32 byte (256 bit) seed từ \texttt{getrandom}, hấp thụ vào trạng thái SHAKE128 rồi xóa mảng seed khỏi bộ nhớ; phép xóa ghi qua con trỏ \texttt{volatile} để trình biên dịch không loại bỏ nó khi tối ưu. Hàm \texttt{random\_init\_fixed} hấp thụ đúng \texttt{length} byte seed cho trước, từ 1 đến 32 byte lấy từ tùy chọn \texttt{-{}-seed}; hàm này chỉ dùng khi cần chạy lặp lại được để kiểm thử, vì seed cố định không còn bí mật. Hàm \texttt{random\_bits} sinh số phân phối đều trong $[0, 2^k)$ bằng cách lấy $\lceil k/32 \rceil$ từ 32 bit từ luồng SHAKE128 rồi xóa các bit thừa ở từ cao nhất. Cuối cùng, \texttt{random\_range} sinh số phân phối đều trong $[\ell, h]$ bằng phương pháp lấy mẫu loại bỏ.
 
-\paragraph{Lấy mẫu phân phối đều trong một khoảng.}
-Cách làm phổ biến $\ell + (x \bmod m)$, với $m = h - \ell + 1$, bị lệch: nếu $x$ đều trên $[0, 2^k)$ và $m$ không chia hết $2^k$, các giá trị nhỏ xuất hiện nhiều hơn các giá trị lớn. \texttt{random\_range} tránh điều này như sau. Đặt $s = h - \ell$ và $k$ là số bit của $s$; lặp lại việc sinh $x$ đều trên $[0, 2^k)$ cho đến khi $x \leq s$, rồi trả về $\ell + x$. Mọi giá trị trong $[0, s]$ được chấp nhận với cùng xác suất, nên kết quả phân phối đều. Vì $s \geq 2^{k-1}$, xác suất chấp nhận mỗi lần lớn hơn $1/2$, nên số lần lặp trung bình nhỏ hơn 2. Ở trường hợp xấu nhất $s = 2^{512}$, thực nghiệm trên 100.000 lần gọi cho trung bình 2,0035 lần sinh mỗi lần gọi, khớp với giá trị lý thuyết xấp xỉ 2.
+Phương pháp lấy mẫu loại bỏ tránh độ lệch của cách làm phổ biến $\ell + (x \bmod m)$ với $m = h - \ell + 1$: nếu $x$ đều trên $[0, 2^k)$ và $m$ không chia hết $2^k$, các giá trị nhỏ sẽ xuất hiện nhiều hơn các giá trị lớn. Đặt $s = h - \ell$ và $k$ là số bit của $s$, hàm lặp lại việc sinh $x$ đều trên $[0, 2^k)$ cho đến khi $x \leq s$, rồi trả về $\ell + x$. Mọi giá trị trong $[0, s]$ được chấp nhận với cùng xác suất nên kết quả phân phối đều. Vì $s \geq 2^{k-1}$, xác suất chấp nhận mỗi lần lớn hơn $1/2$ và số lần lặp trung bình nhỏ hơn 2. Ở trường hợp xấu nhất $s = 2^{512}$, 100.000 lần gọi cần trung bình 2,0035 lần sinh mỗi lần gọi, khớp với giá trị lý thuyết xấp xỉ 2.
 
-\paragraph{Đánh giá độ an toàn.}
-Seed 256 bit lớn hơn mức an toàn 128 bit của SHAKE128, nên độ an toàn của luồng đầu ra bị giới hạn bởi SHAKE128 chứ không bởi seed. Bộ sinh có hai hạn chế cần lưu ý:
-\begin{itemize}
-\item \textbf{Không nạp lại entropy.} Mọi số ngẫu nhiên của một lần chạy đều suy ra từ một seed duy nhất. Với chương trình chạy một lần rồi kết thúc như ở đây, điều này chấp nhận được; với dịch vụ chạy dài, cần reseed định kỳ.
-\item \textbf{Không chống truy ngược.} Hoán vị Keccak-$f$ dùng trong SHAKE128 khả nghịch, nên ai đọc được toàn bộ trạng thái hiện tại có thể chạy ngược hoán vị và khôi phục các khối đầu ra trước đó. Bertoni và các cộng sự~\cite{bertoni2010} chỉ ra rằng bộ sinh dạng bọt biển không có tính chất này theo mặc định, mà phải bổ sung một bước ``quên'' (forget) để xóa thông tin về trạng thái cũ; Gaži và Tessaro~\cite{gazi2016} sau đó đề xuất một cấu trúc bọt biển có chứng minh về tính bền vững. Trong chương trình này, trạng thái chỉ tồn tại trong bộ nhớ của tiến trình trong thời gian chạy, từ dưới một giây đến vài phút tùy số bit, nên rủi ro thấp; tuy vậy đây là một điểm cần cải thiện nếu dùng bộ sinh lâu dài.
-\end{itemize}
+Về độ an toàn, seed 256 bit lớn hơn mức an toàn 128 bit của SHAKE128, nên độ an toàn của luồng đầu ra bị giới hạn bởi SHAKE128 chứ không bởi seed. Bộ sinh này có hai hạn chế. Thứ nhất, nó không nạp lại entropy: mọi số ngẫu nhiên trong một lần chạy đều suy ra từ một seed duy nhất. Điều này chấp nhận được với chương trình chạy một lần rồi kết thúc, nhưng một dịch vụ chạy lâu cần reseed định kỳ. Thứ hai, nó không chống truy ngược. Hoán vị Keccak-$f$ dùng trong SHAKE128 khả nghịch, nên ai đọc được toàn bộ trạng thái hiện tại có thể chạy ngược hoán vị và khôi phục các khối đầu ra trước đó. Bertoni và các cộng sự~\cite{bertoni2010} chỉ ra rằng bộ sinh dạng bọt biển không có tính chất này theo mặc định mà phải bổ sung một bước ``quên'' (forget) để xóa thông tin về trạng thái cũ; Gaži và Tessaro~\cite{gazi2016} sau đó đề xuất một cấu trúc bọt biển có chứng minh về tính bền vững. Trong chương trình này, trạng thái chỉ tồn tại trong bộ nhớ của tiến trình trong thời gian chạy, từ dưới một giây đến vài phút tùy số bit, nên rủi ro thấp; tuy vậy, đây là điểm cần cải thiện nếu bộ sinh được dùng lâu dài.
 
 \subsection{Kiểm tra bộ sinh}
 \label{sec:ngau-nhien-kiem-tra}
 
-\paragraph{Đối chiếu với SHAKE128 chuẩn.}
-Với 200 seed ngẫu nhiên dài từ 1 đến 32 byte, 25 giá trị 64 bit đầu tiên do chương trình sinh ra (sau \texttt{random\_init\_fixed}) đều trùng với luồng đầu ra của hàm \texttt{shake\_128} trong thư viện chuẩn \texttt{hashlib} của Python. Kết quả này xác nhận seed được hấp thụ đúng và đầu ra đúng là luồng SHAKE128.
+Để kiểm tra phần khởi tạo, chương trình được chạy với 200 seed ngẫu nhiên dài từ 1 đến 32 byte. Với mỗi seed, 25 giá trị 64 bit đầu tiên do chương trình sinh ra sau \texttt{random\_init\_fixed} đều trùng với luồng đầu ra của hàm \texttt{shake\_128} trong thư viện chuẩn \texttt{hashlib} của Python, xác nhận rằng seed được hấp thụ đúng và đầu ra đúng là luồng SHAKE128.
 
-\paragraph{Kiểm định thống kê.}
-Chương trình sinh 16 MiB, tức $134.217.728$ bit, từ \texttt{random\_bits} với seed lấy từ hệ điều hành. Ba kiểm định được áp dụng với mức ý nghĩa $\alpha = 0{,}01$, hai kiểm định đầu theo NIST SP 800-22~\cite{sp80022}. Luồng bit được đọc theo thứ tự byte, và trong mỗi byte từ bit thấp đến bit cao; thứ tự này chỉ ảnh hưởng đến kiểm định dãy chạy.
+Tiếp theo, chương trình sinh 16 MiB, tức $134.217.728$ bit, từ \texttt{random\_bits} với seed lấy từ hệ điều hành. Ba kiểm định ở Bảng~\ref{tab:rng-tests} được áp dụng với mức ý nghĩa $\alpha = 0{,}01$, trong đó hai kiểm định đầu theo NIST SP 800-22~\cite{sp80022}. Luồng bit được đọc theo thứ tự byte, trong mỗi byte từ bit thấp đến bit cao; thứ tự này chỉ ảnh hưởng đến kiểm định dãy chạy. Cả ba kiểm định đều đạt.
 
 {\renewcommand{\arraystretch}{1.25}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.38\linewidth}|r|c|}
@@ -78,7 +49,7 @@ Khi bình phương theo byte & $\chi^2 = 256{,}42$, 255 bậc tự do & 0,4633 &
 \end{longtable}
 }
 
-Độ đều của \texttt{random\_range} được kiểm tra bằng kiểm định khi bình phương trên tần suất các giá trị, kết quả ở Bảng~\ref{tab:range-tests}. Ở lần chạy đầu tiên với khoảng $[0, 6]$ và 700.000 mẫu, kiểm định cho p-value 0,0067, dưới ngưỡng 0,01. Với $\alpha = 0{,}01$, một bộ sinh hoàn toàn đều vẫn bị bác bỏ ở khoảng 1\% số lần kiểm định, nên một kết quả đơn lẻ chưa đủ để kết luận. Kiểm định được lặp lại 10 lần với dữ liệu mới: mọi p-value đều đạt, nằm trong khoảng từ 0,066 đến 0,947, và chính 10 p-value này phù hợp với phân phối đều trên $[0,1]$ như kỳ vọng khi giả thuyết đúng (kiểm định Kolmogorov--Smirnov cho p-value 0,69). Mẫu lớn gấp mười lần cũng không cho thấy độ lệch.
+Độ đều của \texttt{random\_range} được kiểm tra bằng kiểm định khi bình phương trên tần suất các giá trị (Bảng~\ref{tab:range-tests}). Lần chạy đầu tiên với khoảng $[0, 6]$ và 700.000 mẫu cho p-value 0,0067, dưới ngưỡng 0,01. Tuy nhiên, với $\alpha = 0{,}01$, một bộ sinh hoàn toàn đều vẫn bị bác bỏ ở khoảng 1\% số lần kiểm định, nên một kết quả đơn lẻ chưa đủ để kết luận. Khi lặp lại kiểm định 10 lần với dữ liệu mới, mọi p-value đều đạt, nằm trong khoảng từ 0,066 đến 0,947, và 10 p-value này phù hợp với phân phối đều trên $[0,1]$ như kỳ vọng khi giả thuyết đúng (kiểm định Kolmogorov--Smirnov cho p-value 0,69). Mẫu lớn gấp mười lần cũng không cho thấy độ lệch.
 
 {\renewcommand{\arraystretch}{1.25}
 \begin{longtable}{|l|r|r|r|c|}
@@ -98,4 +69,4 @@ $[3, 1000]$ & 2.000.000 & 1.029,25 (997) & 0,2329 & Đạt \\
 \end{longtable}
 }
 
-Cần lưu ý rằng vượt qua các kiểm định thống kê là điều kiện cần nhưng không đủ cho một CSPRNG: \texttt{mt19937} cũng vượt qua các kiểm định đơn giản như trên dù dự đoán được hoàn toàn từ 624 đầu ra. Độ an toàn của bộ sinh trong chương trình dựa trên độ an toàn của SHAKE128 và chất lượng seed từ \texttt{getrandom}, không dựa trên các kiểm định trên. Các kiểm định chỉ xác nhận rằng phần cài đặt bao quanh, như cách ghép byte thành số hay lấy mẫu loại bỏ, không làm hỏng tính đều của đầu ra.
+Vượt qua các kiểm định thống kê là điều kiện cần nhưng không đủ đối với một CSPRNG, vì \texttt{mt19937} cũng vượt qua các kiểm định đơn giản như trên dù dự đoán được hoàn toàn từ 624 đầu ra. Độ an toàn của bộ sinh trong chương trình dựa trên độ an toàn của SHAKE128 và chất lượng seed từ \texttt{getrandom}. Các kiểm định chỉ xác nhận rằng phần cài đặt bao quanh, như cách ghép byte thành số hay phép lấy mẫu loại bỏ, không làm hỏng tính đều của đầu ra.
