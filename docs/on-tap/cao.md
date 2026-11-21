@@ -458,8 +458,8 @@ Có thể thêm `sha256sum 24120026-24120088-24120155.zip` ngay sau khi tải, �
 
 ## 10. Checklist ngày vấn đáp
 
-- [ ] Đổi tên Discord: `[Nhóm X] - Phan Chí Cao` (thay X bằng số nhóm trong file Excel)
-- [ ] Vào sảnh chờ **trước giờ của nhóm 30 phút**; nhắc Long và Việt
+- [ ] Đổi tên Discord: `[Nhóm 8] - Phan Chí Cao`
+- [ ] Vào sảnh chờ **trước 14h00** (nhóm 8 vấn đáp 14h30–14h45); nhắc Long và Việt
 - [ ] Mở sẵn:
   - [ ] terminal WSL ở thư mục bài tải từ Moodle, đã chạy `make`
   - [ ] PDF báo cáo
